@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AllocationTarget, BankingBank, BankingStatus, BankTx, BenchmarkData, CalendarDay, CalendarDayDetail, ClosingSheet, Goal, GoalsData, IntradayData, MagicFormulaData, MonthlyData, Movement, NewsData, PerpsData, WalletsData, Overview, PriceQuote, RealEstateTicket, RealizedData, RecurringData } from './portfolio.models';
+import { AllocationTarget, BankingBank, BankingStatus, BankTx, BenchmarkData, CalendarDay, CalendarDayDetail, ClosingSheet, Goal, GoalsData, IntradayData, MagicFormulaData, MonthlyData, Movement, NewsData, PerpsData, WalletsData, Overview, PriceQuote, RealEstateTicket, RealizedData, RecurringData, TaxData, TaxInputs } from './portfolio.models';
 import { API_ORIGIN } from './api-origin';
 
 const BASE = `${API_ORIGIN}/api`;
@@ -76,6 +76,15 @@ export class PortfolioApi {
 
   registerRecurring(id: string, body: Record<string, unknown>): Promise<RecurringData> {
     return firstValueFrom(this.http.post<RecurringData>(`${BASE}/v2/recurring/${id}/register`, body));
+  }
+
+  /** Fiscalidad: IRPF savings-base estimate of one year (back/src/tax.ts). */
+  tax(year: number): Promise<TaxData> {
+    return firstValueFrom(this.http.get<TaxData>(`${BASE}/v2/tax`, { params: { year } }));
+  }
+
+  saveTaxInputs(year: number, body: TaxInputs): Promise<{ ok: boolean }> {
+    return firstValueFrom(this.http.put<{ ok: boolean }>(`${BASE}/v2/tax/inputs/${year}`, body));
   }
 
   realized(): Promise<RealizedData> {

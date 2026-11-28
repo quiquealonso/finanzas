@@ -34,6 +34,8 @@ export const PAGES: PageDef[] = [
     load: () => import('./features/movements/movements-page.component').then((m) => m.MovementsPageComponent) },
   { path: 'ventas', label: 'Ventas', icon: 'M4 19h16M7 15l4-4 3 3 5-6M15 8h4v4',
     load: () => import('./features/realized/realized-page.component').then((m) => m.RealizedPageComponent) },
+  { path: 'fiscalidad', label: 'Fiscalidad', icon: 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6M10 8h2',
+    load: () => import('./features/tax/tax-page.component').then((m) => m.TaxPageComponent) },
   { path: 'inmobiliario', label: 'Inmobiliario', icon: 'M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6',
     load: () => import('./features/real-estate/real-estate-page.component').then((m) => m.RealEstatePageComponent) },
   { path: 'cierres', label: 'Cierres', icon: 'M4 4h16v16H4zM4 9h16M9 9v11M14 9v11M6.5 6.5h0',
@@ -63,7 +65,7 @@ export const PAGES: PageDef[] = [
 export const NAV_GROUPS: Array<{ label: string; paths: string[] }> = [
   { label: 'Cartera', paths: ['resumen', 'activos', 'distribucion', 'composicion', 'inmobiliario'] },
   { label: 'Rendimiento', paths: ['calendario', 'mensual', 'cierres', 'comparar'] },
-  { label: 'Dinero', paths: ['movimientos', 'ventas', 'gastos', 'apuestas'] },
+  { label: 'Dinero', paths: ['movimientos', 'ventas', 'fiscalidad', 'gastos', 'apuestas'] },
   { label: 'Planificar', paths: ['objetivos', 'simulador', 'perfil-riesgo'] },
   { label: 'Mercado', paths: ['noticias', 'sentimiento', 'valoraciones', 'formula-magica'] },
 ];

@@ -1,0 +1,242 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Fiscalidad</h1>
+      <p>Lo que irá a la base del ahorro de tu declaración de la renta: ventas, intereses y dividendos, y el impuesto que saldría.</p>
+    </div>
+    <div class="row">
+      <div class="seg">
+        @for (y of years(); track y) {
+          <button type="button" [class.on]="year() === y" (click)="year.set(y)">{{ y }}</button>
+        }
+      </div>
+      <button class="btn" type="button" (click)="edit()" [disabled]="!data()">Dividendos y retenciones</button>
+    </div>
+  </div>
+
+  <div class="notice small">
+    <strong>Es una estimación, no asesoramiento fiscal.</strong> Revisa los datos fiscales de la Agencia Tributaria y los
+    certificados de tus bancos antes de presentar la declaración. Los dividendos no están en la app: añádelos a mano.
+  </div>
+
+  @if (error()) { <div class="notice">{{ error() }}</div> }
+
+  @if (data(); as d) {
+    @let t = d.totals;
+    <div class="kpis">
+      <div class="kpi main">
+        <span>{{ closedYear() ? 'Impuesto de ' + d.year : 'Impuesto estimado ' + d.year + ' (hasta hoy)' }}</span>
+        <strong class="num">{{ fmt.formatMoney(t.taxEur) }}</strong>
+        <small>Tipo efectivo {{ rate(t.effectiveRate) }} sobre {{ fmt.formatMoney(t.baseEur) }} de base</small>
+      </div>
+      <div class="kpi">
+        <span>Ventas (ganancias y pérdidas)</span>
+        <strong class="num" [class]="fmt.signClass(t.gpEur)">{{ fmt.formatSignedMoney(t.gpEur) }}</strong>
+        <small>{{ fmt.formatSignedMoney(t.gainsEur) }} · {{ fmt.formatSignedMoney(t.lossesEur) }}</small>
+      </div>
+      <div class="kpi">
+        <span>Intereses y dividendos</span>
+        <strong class="num">{{ fmt.formatMoney(t.rcmEur) }}</strong>
+        <small>{{ d.income.length }} cobros en la app{{ d.inputs.dividendsEur ? ' + dividendos' : '' }}</small>
+      </div>
+      <div class="kpi">
+        <span>Retenciones ya pagadas</span>
+        <strong class="num">{{ fmt.formatMoney(t.withheldEur) }}</strong>
+        <small>{{ t.withheldEur ? 'De tus certificados' : 'Añádelas a mano' }}</small>
+      </div>
+      <div class="kpi">
+        <span>{{ t.toPayEur >= 0 ? 'Te quedaría por pagar' : 'Te devolverían' }}</span>
+        <strong class="num" [class.down]="t.toPayEur > 0" [class.up]="t.toPayEur < 0">{{ fmt.formatMoney(t.toPayEur < 0 ? -t.toPayEur : t.toPayEur) }}</strong>
+        <small>Solo la parte del ahorro</small>
+      </div>
+    </div>
+
+    <div class="cols">
+      <section class="card">
+        <div class="card-head"><h2>Cómo se calcula</h2></div>
+        <table class="calc">
+          <tbody>
+            <tr><td>Ganancias por ventas</td><td class="r num up">{{ fmt.formatSignedMoney(t.gainsEur) }}</td></tr>
+            <tr><td>Pérdidas por ventas</td><td class="r num" [class.down]="t.lossesEur < 0">{{ fmt.formatSignedMoney(t.lossesEur) }}</td></tr>
+            @if (t.deferredEur) {
+              <tr><td>Pérdidas que aún no cuentan (regla de los dos meses)</td><td class="r num">{{ fmt.formatSignedMoney(t.deferredEur) }}</td></tr>
+            }
+            <tr class="sub"><td>Saldo de ventas</td><td class="r num" [class]="fmt.signClass(t.gpEur)">{{ fmt.formatSignedMoney(t.gpEur) }}</td></tr>
+            <tr><td>Intereses y dividendos</td><td class="r num">{{ fmt.formatMoney(t.rcmEur) }}</td></tr>
+            @for (s of d.steps; track s) { <tr><td colspan="2" class="faint small">{{ s }}</td></tr> }
+            <tr class="sub"><td>Base imponible del ahorro</td><td class="r num"><strong>{{ fmt.formatMoney(t.baseEur) }}</strong></td></tr>
+            <tr><td>Impuesto (escala del ahorro)</td><td class="r num">{{ fmt.formatMoney(t.taxEur) }}</td></tr>
+            <tr><td>− Retenciones</td><td class="r num">{{ fmt.formatMoney(t.withheldEur) }}</td></tr>
+            <tr class="sub"><td>{{ t.toPayEur >= 0 ? 'A pagar' : 'A devolver' }}</td><td class="r num"><strong>{{ fmt.formatMoney(t.toPayEur < 0 ? -t.toPayEur : t.toPayEur) }}</strong></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Tramos del ahorro {{ d.year }}</h2></div>
+        <ul class="brackets">
+          @for (b of d.brackets; track b.from) {
+            <li [class.used]="b.amountEur > 0">
+              <div class="b-head"><span>{{ bracketLabel(b) }}</span><strong>{{ rate(b.rate) }}</strong></div>
+              <div class="bar"><div [style.width.%]="(b.amountEur / bracketMax()) * 100"></div></div>
+              <div class="b-foot faint small">
+                @if (b.amountEur > 0) { {{ fmt.formatMoney(b.amountEur) }} → {{ fmt.formatMoney(b.taxEur) }} } @else { Sin usar }
+              </div>
+            </li>
+          }
+        </ul>
+        <p class="faint small">Escala estatal y autonómica juntas: es la misma en toda España. Desde 2025 el último tramo es del 30 %.</p>
+      </section>
+    </div>
+
+    @if (d.pendingAfter.length) {
+      <section class="card">
+        <div class="card-head"><h2>Pérdidas para compensar en los próximos años</h2></div>
+        <table>
+          <thead><tr><th>Del año</th><th>Qué</th><th class="r">Queda por compensar</th><th class="r">Último año para usarla</th></tr></thead>
+          <tbody>
+            @for (p of d.pendingAfter; track p.year + p.kind) {
+              <tr>
+                <td>{{ p.year }}</td><td>{{ pendingLabel(p.kind) }}</td>
+                <td class="r num">{{ fmt.formatMoney(p.amountEur) }}</td>
+                <td class="r">{{ p.year + 4 }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="faint small">
+          Un saldo negativo se compensa con los del mismo tipo y, después, con hasta el 25 % del otro (ventas ↔ intereses
+          y dividendos). Lo que sobra se arrastra cuatro años.
+        </p>
+      </section>
+    }
+
+    <section class="card flush">
+      <div class="card-head pad"><h2>Ventas que declarar ({{ d.sales.length }})</h2></div>
+      @if (d.sales.length) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th><th>Activo</th><th class="r">Cantidad</th><th class="r">Valor de transmisión</th>
+                <th class="r">Valor de adquisición</th><th class="r">Resultado</th><th>Tenencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of d.sales; track s.id) {
+                <tr>
+                  <td>{{ fmt.formatDay(s.day) }}</td>
+                  <td>
+                    <div class="asset"><span class="dot" [style.background]="typeColors[s.typeCode]"></span><strong>{{ s.assetName }}</strong></div>
+                    <div class="faint small">{{ s.bankName }}@if (s.swap) { · permuta de cripto }</div>
+                    @if (s.deferredNote) { <div class="small warn">{{ s.deferredNote }} No cuentan ahora: {{ fmt.formatMoney(s.deferredEur) }}.</div> }
+                  </td>
+                  <td class="r num">{{ fmt.formatQty(s.quantity) }}</td>
+                  <td class="r num">{{ fmt.formatMoney(s.transferEur) }}</td>
+                  <td class="r num">{{ fmt.formatMoney(s.acquisitionEur) }}</td>
+                  <td class="r num" [class]="fmt.signClass(s.resultEur)"><strong>{{ fmt.formatSignedMoney(s.resultEur) }}</strong></td>
+                  <td class="small">{{ holding(s.firstBuyDay, s.day) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted pad-b">No hay ventas en {{ d.year }}.</p>
+      }
+      <p class="faint small pad-b">
+        FIFO por valor (se venden primero las más antiguas, también si las compraste en otro banco). Los importes llevan las
+        comisiones. En la declaración van en «Ganancias y pérdidas patrimoniales derivadas de la transmisión de elementos patrimoniales».
+      </p>
+    </section>
+
+    @if (d.switches.length) {
+      <section class="card">
+        <div class="card-head"><h2>Traspasos entre fondos (no tributan)</h2></div>
+        <table>
+          <thead><tr><th>Fecha</th><th>De</th><th>A</th><th class="r">Ganancia que se aplaza</th></tr></thead>
+          <tbody>
+            @for (s of d.switches; track s.id) {
+              <tr>
+                <td>{{ fmt.formatDay(s.day) }}</td><td>{{ s.fromName }}</td><td>{{ s.toName }}</td>
+                <td class="r num" [class]="fmt.signClass(s.deferredGainEur)">{{ fmt.formatSignedMoney(s.deferredGainEur) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="faint small">El fondo nuevo se queda con el coste y las fechas del antiguo: tributará cuando lo vendas.</p>
+      </section>
+    }
+
+    <section class="card flush">
+      <div class="card-head pad"><h2>Intereses y dividendos ({{ d.income.length }})</h2></div>
+      @if (d.income.length) {
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Origen</th><th>Concepto</th><th class="r">Importe</th></tr></thead>
+            <tbody>
+              @for (i of d.income; track $index) {
+                <tr><td>{{ fmt.formatDay(i.day) }}</td><td>{{ i.source }}</td><td>{{ i.concept }}</td><td class="r num">{{ fmt.formatMoney(i.grossEur) }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <p class="faint small pad-b">
+        Intereses de las cuentas (página Gastos) y de los préstamos de crowdfunding (Inmobiliario), tal como llegaron.
+        Si tu banco ya te retuvo el 19 %, el bruto es mayor: usa el de su certificado fiscal.
+        @if (d.inputs.dividendsEur || d.inputs.otherIncomeEur) { Más {{ fmt.formatMoney(d.inputs.dividendsEur + d.inputs.otherIncomeEur) }} añadidos a mano. }
+      </p>
+    </section>
+
+    @if (d.latent.length) {
+      <section class="card flush">
+        <div class="card-head pad"><h2>Posiciones en pérdidas hoy</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Activo</th><th class="r">Coste</th><th class="r">Valor</th><th class="r">Pérdida latente</th><th></th></tr></thead>
+            <tbody>
+              @for (l of d.latent; track l.id) {
+                <tr>
+                  <td><div class="asset"><span class="dot" [style.background]="typeColors[l.typeCode]"></span><strong>{{ l.name }}</strong></div><div class="faint small">{{ l.bankName }}</div></td>
+                  <td class="r num">{{ fmt.formatMoney(l.costEur) }}</td>
+                  <td class="r num">{{ fmt.formatMoney(l.valueEur) }}</td>
+                  <td class="r num down">{{ fmt.formatSignedMoney(l.resultEur) }}</td>
+                  <td class="small">@if (l.recentBuy) { <span class="badge warn-badge" title="Compraste en los últimos dos meses: si vendes ahora con pérdida, no contaría este año">Compra reciente</span> }</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="faint small pad-b">Una pérdida solo cuenta en la declaración cuando vendes. Es información, no una recomendación de venta.</p>
+      </section>
+    }
+  } @else if (loading()) {
+    <p class="muted">Calculando…</p>
+  }
+</div>
+
+@if (draft; as dr) {
+  <div class="dialog-backdrop" (click)="draft = null">
+    <form class="dialog" (click)="$event.stopPropagation()" (ngSubmit)="saveInputs()" autocomplete="off">
+      <div class="dialog-head">
+        <h2>Datos de {{ year() }} que la app no sabe</h2>
+        <button type="button" class="btn link" (click)="draft = null" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted small">Los sacas de los certificados fiscales de tus bancos y brokers, y de tu declaración del año pasado.</p>
+      <div class="grid-2">
+        <label class="field"><span>Dividendos (bruto)</span><input type="number" min="0" step="0.01" name="div" [(ngModel)]="dr.dividendsEur" /></label>
+        <label class="field"><span>Otros intereses (bruto)</span><input type="number" min="0" step="0.01" name="oth" [(ngModel)]="dr.otherIncomeEur" /><small class="hint">Los que no están en Gastos</small></label>
+      </div>
+      <label class="field"><span>Retenciones que ya te hicieron</span><input type="number" min="0" step="0.01" name="ret" [(ngModel)]="dr.withheldEur" /><small class="hint">Suma de las retenciones de todos los certificados (normalmente el 19 % de intereses y dividendos españoles)</small></label>
+      <div class="grid-2">
+        <label class="field"><span>Pérdidas por ventas pendientes de antes</span><input type="number" min="0" step="0.01" name="pgp" [(ngModel)]="dr.priorGpLossEur" /><small class="hint">De declaraciones anteriores a la app</small></label>
+        <label class="field"><span>Rendimientos negativos pendientes de antes</span><input type="number" min="0" step="0.01" name="prc" [(ngModel)]="dr.priorRcmLossEur" /></label>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" (click)="draft = null">Cancelar</button>
+        <button type="submit" class="btn primary" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Guardar' }}</button>
+      </div>
+    </form>
+  </div>
+}

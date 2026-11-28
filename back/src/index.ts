@@ -26,6 +26,7 @@ import { registerBenchmarkRoutes } from "./benchmarks";
 import { registerBankingCallback, registerBankingRoutes } from "./banking";
 import { registerStatementRoutes } from "./bank-statements";
 import { registerBankInvestmentRoutes } from "./bank-investments";
+import { registerTaxRoutes } from "./tax";
 
 dotenv.config();
 
@@ -79,6 +80,7 @@ registerBenchmarkRoutes(app);
 registerBankingRoutes(app);
 registerStatementRoutes(app);
 registerBankInvestmentRoutes(app);
+registerTaxRoutes(app);
 
 type ApiAssetType = "liquido" | "fondo" | "accion" | "etf" | "cripto" | "inmobiliario";
 type ApiMarketProvider = 'stooq' | 'alphavantage' | 'yahoo';

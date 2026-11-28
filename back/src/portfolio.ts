@@ -30,7 +30,7 @@ export function round(value: number, decimals = 8): number {
   return Math.round(value * factor) / factor;
 }
 
-function ymd(date: Date): string {
+export function ymd(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 

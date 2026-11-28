@@ -53,6 +53,24 @@ no cuadra con otra, es un fallo.
   pesan igual que meses con 5.000 €. Si TTWROR y rentab. de tu dinero difieren mucho, es por eso.
 - Código: `front/src/app/features/compare/compare.engine.ts`.
 
+## Fiscalidad
+
+Estimación del IRPF de la base del ahorro (`back/src/tax-engine.ts`, tests en `back/test/tax.test.js`):
+
+- **Ganancia o pérdida de una venta** = valor de transmisión (lo cobrado menos comisiones) − valor de adquisición (lo
+  pagado más comisiones), en euros al cambio de cada día. **FIFO por valor homogéneo**: el mismo ticker comprado en dos
+  bancos es una sola cola (art. 37.2 LIRPF). Por eso puede diferir de Ventas, que hace FIFO por activo y banco.
+- **Traspaso entre fondos** (FUND → FUND): no tributa; el fondo nuevo hereda coste y fechas (art. 94).
+- **Permuta de cripto** (cripto → cripto): tributa como una venta.
+- **Regla de los dos meses** (acciones, ETF, fondos; no cripto): si vendes con pérdida y compras el mismo valor en los dos
+  meses de antes o después, esa pérdida no cuenta este año, en proporción a lo recomprado.
+- **Crowdfunding**: lo que se cobra de más al devolverse el préstamo es rendimiento del capital (intereses), no ganancia.
+- **Compensación** (art. 49): saldo de ventas y saldo de intereses y dividendos por separado; un saldo negativo compensa
+  hasta el 25 % del otro; lo que sobra se arrastra 4 años (primero los más antiguos).
+- **Escala del ahorro** (estatal + autonómica): hasta 6.000 € 19 %, hasta 50.000 € 21 %, hasta 200.000 € 23 %, hasta
+  300.000 € 27 %, más 30 % (desde 2025; 28 % en 2023-2024).
+- **A pagar** = impuesto − retenciones escritas a mano. Tipo efectivo = impuesto / base.
+
 ## Calendario
 
 - Día: ganancia y % del día (backend: ganancia / valor del día anterior).

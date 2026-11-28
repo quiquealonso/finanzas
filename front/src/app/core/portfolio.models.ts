@@ -457,3 +457,29 @@ export interface BankTx {
   /** Asset of the portfolio this money went into (or came from), once linked in Movimientos. */
   investedIn?: string | null; investedOn?: string | null; investedType?: 'BUY' | 'SELL' | null;
 }
+
+// ---------------------------------------------------------------- Fiscalidad (back/src/tax.ts)
+export type TaxInputs = { dividendsEur: number; otherIncomeEur: number; withheldEur: number; priorGpLossEur: number; priorRcmLossEur: number };
+export type TaxSale = {
+  id: string; day: string; assetName: string; bankName: string; typeCode: string; quantity: number;
+  transferEur: number; acquisitionEur: number; resultEur: number; firstBuyDay: string | null; swap: boolean;
+  deferredEur: number; deferredNote: string | null;
+};
+export type TaxPending = { year: number; kind: 'gp' | 'rcm'; amountEur: number };
+export type TaxData = {
+  year: number;
+  years: number[];
+  sales: TaxSale[];
+  switches: Array<{ id: string; day: string; fromName: string; toName: string; deferredGainEur: number }>;
+  income: Array<{ day: string; source: string; concept: string; grossEur: number }>;
+  inputs: TaxInputs;
+  totals: {
+    gainsEur: number; lossesEur: number; deferredEur: number; gpEur: number; incomeEur: number; rcmEur: number;
+    gpAfterEur: number; rcmAfterEur: number; baseEur: number; taxEur: number; withheldEur: number; toPayEur: number; effectiveRate: number;
+  };
+  brackets: Array<{ from: number; to: number | null; rate: number; amountEur: number; taxEur: number }>;
+  pendingBefore: TaxPending[];
+  pendingAfter: TaxPending[];
+  steps: string[];
+  latent: Array<{ id: string; name: string; bankName: string; typeCode: string; valueEur: number; costEur: number; resultEur: number; recentBuy: boolean }>;
+};

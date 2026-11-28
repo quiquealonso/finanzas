@@ -54,7 +54,7 @@ segmentados), `.tiles`/`.tile` (tarjetas), `.table-wrap`, `.notice`, `.dialog-ba
 - Los % de un periodo deben llevar el **mismo signo que los euros** cuando se muestran juntos (o explicar por qué no).
 - Barra lateral por grupos (`NAV_GROUPS` en `app.routes.ts`, 2026-11-27): **Cartera** (Resumen, Activos, Distribución,
   Composición, Inmobiliario), **Rendimiento** (Calendario, Mensual, Cierres, Comparar), **Dinero** (Movimientos, Ventas,
-  Gastos, Apuestas), **Planificar** (Objetivos, Simulador, Perfil de riesgo) y **Mercado** (Noticias, Sentimiento,
+  Fiscalidad, Gastos, Apuestas), **Planificar** (Objetivos, Simulador, Perfil de riesgo) y **Mercado** (Noticias, Sentimiento,
   Valoraciones, Fórmula mágica); al final el ojo ("Ocultar importes"). Una página nueva que no esté en un grupo sale en
   "Otros". La lista de páginas se desplaza por dentro; marca, "Nuevo movimiento" y el patrimonio se quedan fijos.
 - **Ojo de privacidad** (barra lateral, "Ocultar importes", tecla **H**): tapa con `•••••` todo valor nominal (euros,

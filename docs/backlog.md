@@ -45,8 +45,11 @@ Al pedir un cambio: "mira el backlog, punto X". Al terminarlo se mueve a **Hecho
 - [ ] (Resumen) "Pendiente de reinvertir" no se filtra por banco/tipo. Prioridad: baja
 - [ ] (Apuestas, Getquin) Decidir en 2027 si se borran "Binance" y "Binance - Cash" (se perdería su resultado realizado). Prioridad: baja
 
+- [ ] (Fiscalidad) Dividendos automáticos (correo del broker o extracto); Modelo 720/721 (bienes en el extranjero > 50.000 €); pérdidas aplazadas por la regla de los dos meses que se liberan al vender lo recomprado. Prioridad: media
+
 ## Hecho
 
+- [x] 2026-11-28 · (Fiscalidad) Página nueva: estimación del IRPF del ahorro por año (ventas FIFO por valor, traspasos, permutas, regla de los dos meses, compensación 4 años, tramos 2025+).
 - [x] 2026-11-27 · (Entrada) Cuenta recién registrada: el tutorial sale en cada acceso (sobre la demo) hasta que lo termina o lo salta.
 - [x] 2026-11-27 · (Toda la app) Barra lateral agrupada (Cartera, Rendimiento, Dinero, Planificar, Mercado) y con desplazamiento propio.
 - [x] 2026-11-27 · (Servidor) API publicada en una VM de Google Cloud (`us-central1`, Docker + Caddy) con despliegue automático desde `main`.

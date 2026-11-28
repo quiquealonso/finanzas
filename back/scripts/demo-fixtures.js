@@ -47,6 +47,9 @@ async function main() {
   ];
   for (const p of simple) save(keyOf(p), await get(p));
 
+  // Fiscalidad: the current year (the demo answers any year with it).
+  save(keyOf("/api/v2/tax"), await get(`/api/v2/tax?year=${new Date().getFullYear()}`));
+
   // Closings: every year with data.
   for (const y of [2024, 2025, 2026]) save(keyOf(`/api/v2/closings?year=${y}`), await get(`/api/v2/closings?year=${y}`));
   save(keyOf("/api/v2/closings"), await get("/api/v2/closings"));

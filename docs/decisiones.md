@@ -5,6 +5,12 @@ Formato: **fecha · decisión** — porqué. (Alternativas descartadas.)
 
 ## 2026-11
 
+- **2026-11-28 · Fiscalidad con FIFO propio por valor homogéneo** — Hacienda aplica FIFO al mismo valor aunque esté en
+  dos bancos, y los traspasos entre fondos heredan coste y fechas. Ventas sigue con su FIFO por activo (es lo que ve el
+  usuario en cada banco); Fiscalidad rehace la cola con las reglas fiscales aparte, para no cambiar las cifras del resto
+  de la app. Los dividendos y las retenciones van a mano (la app no los registra). Alternativas descartadas: cambiar el
+  FIFO de toda la app (movería resultados de Ventas, Resumen y Calendario) y no estimar el impuesto (solo listar ventas).
+
 - **2026-11-27 · Publicación para clase: registro con código y límite, sin integraciones en el servidor** — el
   profesor tiene que poder registrarse, pero nadie más. Registro solo con una palabra dicha en persona y como mucho 5
   cuentas; cada cuenta empieza vacía y RLS impide ver datos de otro. En la VM no están el token de Gmail, la clave de

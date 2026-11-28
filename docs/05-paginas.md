@@ -182,6 +182,23 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
 - Marca de "ya importado" **por usuario** (`external_operations`, clave `userX|…`) y última importación en `mail_import_state`.
 - Datos: `/api/v2/mail-import/setup|scan|:id|:id/apply`, `/api/v2/gmail/*`, `/api/v2/pending-orders`.
 
+## Fiscalidad · `features/tax` · nueva 2026-11-28
+- **Qué es**: la parte del ahorro de la declaración de la renta (IRPF) de un año: ventas, intereses y dividendos, la
+  base del ahorro, el impuesto por tramos y lo que quedaría por pagar tras las retenciones. Es una **estimación**: la
+  página lo dice arriba (no es asesoramiento fiscal).
+- **Datos**: `GET /api/v2/tax?year=` (`back/src/tax.ts`, reglas en `tax-engine.ts`). Ventas, traspasos y crowdfunding de
+  las operaciones de la cartera; intereses de las cuentas (Gastos, categoría «Otros ingresos» con texto de interés o
+  dividendo). A mano (`PUT /api/v2/tax/inputs/:year`, tabla `tax_inputs`): dividendos, otros intereses, retenciones y
+  pérdidas pendientes de declaraciones anteriores a la app.
+- **Bloques**: KPIs (impuesto, saldo de ventas, intereses y dividendos, retenciones, a pagar o a devolver), «Cómo se
+  calcula» paso a paso con la compensación, tramos usados, pérdidas que quedan para los próximos 4 años, ventas que
+  declarar (valor de transmisión y de adquisición, resultado, tenencia, permuta de cripto y regla de los dos meses),
+  traspasos entre fondos (no tributan), intereses y dividendos, y posiciones en pérdidas hoy (con aviso si hubo compra
+  en los dos últimos meses).
+- **Límites**: los dividendos no están en la app; el importe de los intereses es el que llegó a la cuenta (si el banco
+  retuvo, el bruto del certificado es mayor); las ganancias de Apuestas van a la base general y no se calculan aquí; sin
+  Modelo 720/721.
+
 ## Ventas · `features/realized`
 - Ganancias y pérdidas al vender, criterio FIFO. Tarjetas o tabla; vista por venta y por activo.
 
