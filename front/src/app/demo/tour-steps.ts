@@ -183,6 +183,14 @@ export const TOUR: TourStep[] = [
       + 'más antiguos). Útil para la declaración de la renta.',
   },
   {
+    id: 'tax-kpis', chapter: 'Fiscalidad', route: '/fiscalidad', target: 'tax-kpis',
+    title: 'Fiscalidad: tu renta, estimada',
+    text: 'Con esas ventas, los intereses y los dividendos, la app calcula la base del ahorro de la declaración y el '
+      + 'impuesto por tramos (19 % a 30 %), lo que ya te retuvieron y lo que quedaría por pagar. Aplica las reglas de '
+      + 'Hacienda: FIFO, traspasos entre fondos sin tributar, la regla de los dos meses y las pérdidas de 4 años. '
+      + 'Es una estimación para preparar la renta.',
+  },
+  {
     id: 're-calendar', chapter: 'Inmobiliario', route: '/inmobiliario', target: 're-calendar',
     title: 'Inmobiliario',
     text: 'Proyectos de crowdfunding inmobiliario: el interés que van generando día a día y cuándo vence cada uno.',

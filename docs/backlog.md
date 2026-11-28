@@ -49,6 +49,7 @@ Al pedir un cambio: "mira el backlog, punto X". Al terminarlo se mueve a **Hecho
 
 ## Hecho
 
+- [x] 2026-11-28 · (Web) Página de presentación del proyecto en la raíz de GitHub Pages; la demo pasa a `/finanzas/demo/`. Paso de Fiscalidad en el tutorial.
 - [x] 2026-11-28 · (Fiscalidad) Página nueva: estimación del IRPF del ahorro por año (ventas FIFO por valor, traspasos, permutas, regla de los dos meses, compensación 4 años, tramos 2025+).
 - [x] 2026-11-27 · (Entrada) Cuenta recién registrada: el tutorial sale en cada acceso (sobre la demo) hasta que lo termina o lo salta.
 - [x] 2026-11-27 · (Toda la app) Barra lateral agrupada (Cartera, Rendimiento, Dinero, Planificar, Mercado) y con desplazamiento propio.

@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Builds the folder published on GitHub Pages (.github/workflows/pages.yml), from front/:
-#   /<repo>/       the demo (example portfolio and guided tour, no back end)
+#   /<repo>/       the presentation site (front/site), plus banco-vuelta.html and the legal pages (Enable Banking
+#                  has those addresses registered: they must stay at the root)
+#   /<repo>/demo/  the demo (example portfolio and guided tour, no back end)
 #   /<repo>/app/   the real app, calling the API on the server (only when API_URL is given)
-# Both get a Content-Security-Policy (Pages cannot send headers: it goes in a <meta>). Run from front/:
+# Every page gets a Content-Security-Policy (Pages cannot send headers: it goes in a <meta>). Run from front/:
 #   bash scripts/pages-mount.sh <repo name> <out folder> [API_URL]
 set -euo pipefail
 
@@ -25,12 +27,20 @@ add_csp() { # add_csp <index.html> <api or empty>
 rm -rf "$out"
 mkdir -p "$out"
 
-# 1. Demo at the root (DEMO_ONLY stays null: on github.io it only runs the demo).
-npx ng build --base-href "/$repo/"
-cp -r dist/front/browser/. "$out/"
-add_csp "$out/index.html" ""
+# 1. Presentation site at the root (its CSP is already in site/index.html).
+cp -r site/. "$out/"
 
-# 2. Real app at /app/, built against the server.
+# 2. Demo at /demo/ (DEMO_ONLY stays null: on github.io it only runs the demo).
+npx ng build --base-href "/$repo/demo/"
+mkdir -p "$out/demo"
+cp -r dist/front/browser/. "$out/demo/"
+add_csp "$out/demo/index.html" ""
+# Static pages of the app, also at the root (addresses already given out: bank return, privacy, terms).
+for page in banco-vuelta.html privacidad.html terminos.html; do
+  [ -f "$out/demo/$page" ] && cp "$out/demo/$page" "$out/$page"
+done
+
+# 3. Real app at /app/, built against the server.
 if [ -n "$api" ]; then
   [[ "$api" =~ ^https://[a-zA-Z0-9.-]+$ ]] || { echo "API_URL debe ser https://dominio, sin barra final" >&2; exit 1; }
   cp "$origin_file" /tmp/api-origin.ts.bak
@@ -43,13 +53,15 @@ if [ -n "$api" ]; then
   add_csp "$out/app/index.html" "$api"
 fi
 
-# 3. Pages has no URL rewriting: 404.html keeps the address asked for and opens the right app (main.ts puts it back).
+# 4. Pages has no URL rewriting: 404.html keeps the address asked for and opens the right app (main.ts puts it back).
+#    /app/… → the app; /demo/… → the demo; anything else (old links from when the demo was at the root, such as
+#    /<repo>/resumen) → the same page of the demo.
 cat > "$out/404.html" <<EOF
 <!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-REPLACE'">
 <title>Finanzas</title>
-<script>try{sessionStorage.setItem('finanzas.redirect',location.pathname+location.search+location.hash)}catch(e){}location.replace(location.pathname.indexOf('/$repo/app/')===0?'/$repo/app/':'/$repo/')</script>
+<script>var r='/$repo/',p=location.pathname,b=p.indexOf(r+'app/')===0?r+'app/':r+'demo/';if(p.indexOf(b)!==0)p=b+p.slice(r.length);try{sessionStorage.setItem('finanzas.redirect',p+location.search+location.hash)}catch(e){}location.replace(b)</script>
 EOF
 # Allow exactly that inline script (its hash), nothing else.
 script="$(sed -n 's#.*<script>\(.*\)</script>.*#\1#p' "$out/404.html")"

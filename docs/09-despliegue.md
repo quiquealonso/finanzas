@@ -4,7 +4,8 @@ Para el proyecto de clase la app está publicada; después de la defensa se desp
 
 | Qué | Dónde |
 |---|---|
-| Demo (datos inventados, sin back) | `https://quiquealonso.github.io/finanzas/` (GitHub Pages) |
+| Web de presentación | `https://quiquealonso.github.io/finanzas/` (GitHub Pages, `front/site`) |
+| Demo (datos inventados, sin back) | `https://quiquealonso.github.io/finanzas/demo/` (GitHub Pages) |
 | App real | `https://quiquealonso.github.io/finanzas/app/` (GitHub Pages) |
 | API | VM de Google Cloud propia de Finanzas, `https://<IP con guiones>.sslip.io` (Caddy + HTTPS de Let's Encrypt) |
 | Base de datos | Supabase (la misma que en el ordenador) |

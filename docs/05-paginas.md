@@ -13,6 +13,15 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
 - Páginas (`app.routes.ts`), **"Ocultar importes"** (ojo de privacidad, tecla H; ver [06](06-diseno.md)), "+ Nuevo
   movimiento" (tecla N), patrimonio y usuario con "Salir".
 
+## Web de presentación · `front/site` · nueva 2026-11-28
+- Página estática (HTML, CSS y un JS pequeño, sin Angular) en https://quiquealonso.github.io/finanzas/, como las de
+  PanGestion, Stockly y Gestor de campos: problema, funciones, pantallas (capturas de la demo), fiscalidad, seguridad,
+  cómo empezar, tecnología, preguntas y enlaces a la demo (`/demo/`) y a la app (`/app/`).
+- CSP propia en `<meta>` (sin scripts inline, solo fuentes de Google). Animación de entrada desactivada con
+  «reducir movimiento». Las capturas se amplían al pulsarlas.
+- Capturas: `node front/scripts/capturas.mjs` con el front arrancado y Playwright (variable `PLAYWRIGHT` con la ruta
+  de su `node_modules/playwright`). Solo con la demo (cartera inventada).
+
 ## Demo guiada · `front/src/app/demo/` · nueva 2026-11-25
 - **Para quién**: alguien que entra por primera vez (p. ej. el profesor). Botón «✦ Probar la demo guiada» en la entrada,
   y la web pública de GitHub Pages (siempre en demo, no hay back ahí).
@@ -93,7 +102,7 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
 - Pendiente: clasificar con IA lo que quede en «Otros» (con datos tapados), lectura automática diaria.
 
 ## Privacidad y términos · `front/public/privacidad.html`, `terminos.html` · nueva 2026-11-26
-- Páginas estáticas (fuera de Angular) publicadas con la demo: `https://quiquealonso.github.io/finanzas/privacidad.html`
+- Páginas estáticas (fuera de Angular), en la raíz de la web: `https://quiquealonso.github.io/finanzas/privacidad.html`
   y `…/terminos.html`. Las pide Enable Banking al registrar la aplicación. Contacto por issues de GitHub (sin correo).
 
 ## Activos · `features/holdings`

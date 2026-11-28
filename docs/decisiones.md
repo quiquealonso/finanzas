@@ -5,6 +5,12 @@ Formato: **fecha · decisión** — porqué. (Alternativas descartadas.)
 
 ## 2026-11
 
+- **2026-11-28 · Web de presentación en la raíz y la demo en /demo/** — mismo montaje que PanGestion: quien llega al
+  enlace del proyecto ve primero qué es, con capturas, y desde ahí entra a la demo o a la app. Web estática aparte
+  (`front/site`), sin Angular, para que cargue al momento. Los enlaces antiguos de la demo siguen funcionando (404.html
+  los manda a la misma página en `/demo/`) y las páginas que Enable Banking tiene registradas siguen en la raíz.
+  Alternativa descartada: una página de inicio dentro de la app Angular (más pesada y mezclada con el login).
+
 - **2026-11-28 · Fiscalidad con FIFO propio por valor homogéneo** — Hacienda aplica FIFO al mismo valor aunque esté en
   dos bancos, y los traspasos entre fondos heredan coste y fechas. Ventas sigue con su FIFO por activo (es lo que ve el
   usuario en cada banco); Fiscalidad rehace la cola con las reglas fiscales aparte, para no cambiar las cifras del resto

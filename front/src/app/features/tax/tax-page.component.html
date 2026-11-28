@@ -23,7 +23,7 @@
 
   @if (data(); as d) {
     @let t = d.totals;
-    <div class="kpis">
+    <div data-tour="tax-kpis" class="kpis">
       <div class="kpi main">
         <span>{{ closedYear() ? 'Impuesto de ' + d.year : 'Impuesto estimado ' + d.year + ' (hasta hoy)' }}</span>
         <strong class="num">{{ fmt.formatMoney(t.taxEur) }}</strong>
