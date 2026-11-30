@@ -21,6 +21,7 @@ const INTEGRATION_ROUTES: RegExp[] = [
   /^\/api\/v2\/banking\/(connect|sync)$/,
   /^\/api\/v2\/banking\/links\/[^/]+\/revoke$/,
   /^\/api\/banking\/callback$/,
+  /^\/api\/v2\/wecity\/scan$/,
 ];
 
 /** Write or refresh shared data (prices, FX, sentiment, valuations) or spend quota: only the owner. */

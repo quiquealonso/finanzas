@@ -211,8 +211,23 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
 ## Ventas · `features/realized`
 - Ganancias y pérdidas al vender, criterio FIFO. Tarjetas o tabla; vista por venta y por activo.
 
-## Inmobiliario · `features/real-estate`
+## Inmobiliario · `features/real-estate` · act. 2026-11-30
 - Tickets de crowdfunding (WeCity…): interés diario simple hasta el vencimiento.
+- **Saldo en WeCity** (arriba, solo si usas WeCity): el wallet es un activo líquido del banco WeCity («Saldo WeCity»).
+  Sube con las recargas y las amortizaciones y baja con los tickets pagados con él. «Ajustar al real» pone el saldo de la
+  web de WeCity (apunta la diferencia como ingreso o retirada de hoy) y desde ese día solo propone novedades nuevas.
+- **Novedades de WeCity** (`back/src/wecity.ts`): WeCity no manda correo al invertir. Se leen sus correos (solo en el
+  ordenador del dueño; en el servidor Gmail está apagado) y los pagos del banco:
+  - **Recargas**: «Ingreso Recibido» (importe y método) y pagos a WeCity o Lemon Way en Gastos (el mismo dinero en los
+    dos, ±5 días, cuenta una vez). «Apuntar» = ingreso en el wallet.
+  - **Amortizaciones**: «<Proyecto> - Amortización Parcial/Total». Tu parte: capital = tu ticket × % del nominal; intereses
+    en la misma proporción que el capital del préstamo. «Apuntar cobro» = venta parcial (o total) del ticket, cobrada en
+    el wallet; los intereses cuentan como ganancia. Se puede corregir antes (retenciones).
+  - Solo desde el día siguiente al último movimiento de WeCity apuntado a mano (o desde el último ajuste).
+- **Nuevo ticket**: chips con los proyectos abiertos estos días (correos 🚀/👉: ciudad, rentabilidad y plazo) que
+  rellenan el formulario, y «Pagado con el saldo de WeCity» marcado si hay wallet. El correo «informes de seguimiento»
+  no se usa: es el mismo para todos los inversores, no lista tus proyectos.
+- El correo se lee solo al abrir la página si la última lectura tiene más de 12 h; también con «Buscar en el correo».
 
 ## Cierres · `features/closings`
 - Hoja por año: valor de cada activo a fin de mes + liquidez a mano. "Hacer cierre" guarda el mes.

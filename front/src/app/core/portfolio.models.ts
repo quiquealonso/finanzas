@@ -483,3 +483,17 @@ export type TaxData = {
   steps: string[];
   latent: Array<{ id: string; name: string; bankName: string; typeCode: string; valueEur: number; costEur: number; resultEur: number; recentBuy: boolean }>;
 };
+
+// ---------------------------------------------------------------- WeCity (back/src/wecity.ts)
+export type WecityTopup = { sourceId: string; day: string; amountEur: number; source: string; status: 'new' | 'applied' | 'ignored' };
+export type WecityAmortization = {
+  sourceId: string; day: string; project: string; total: boolean; nominalPct: number | null;
+  assetId: string | null; ticketName: string | null; leftEur: number; principalEur?: number; interestEur?: number;
+  problem: 'collected' | 'missing' | null; status: 'new' | 'applied' | 'ignored';
+};
+export type WecityOffer = { day: string; subject: string; city: string; ratePct: number; rateKind: 'anual' | 'total'; termMonths: number | null };
+export type WecityData = {
+  since: string; lastScanAt: string | null;
+  wallet: { assetId: string | null; balanceEur: number; pendingEur: number };
+  topups: WecityTopup[]; amortizations: WecityAmortization[]; offers: WecityOffer[];
+};

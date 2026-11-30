@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AllocationTarget, BankingBank, BankingStatus, BankTx, BenchmarkData, CalendarDay, CalendarDayDetail, ClosingSheet, Goal, GoalsData, IntradayData, MagicFormulaData, MonthlyData, Movement, NewsData, PerpsData, WalletsData, Overview, PriceQuote, RealEstateTicket, RealizedData, RecurringData, TaxData, TaxInputs } from './portfolio.models';
+import { AllocationTarget, BankingBank, BankingStatus, BankTx, BenchmarkData, CalendarDay, CalendarDayDetail, ClosingSheet, Goal, GoalsData, IntradayData, MagicFormulaData, MonthlyData, Movement, NewsData, PerpsData, WalletsData, Overview, PriceQuote, RealEstateTicket, RealizedData, RecurringData, TaxData, TaxInputs, WecityData } from './portfolio.models';
 import { API_ORIGIN } from './api-origin';
 
 const BASE = `${API_ORIGIN}/api`;
@@ -93,6 +93,30 @@ export class PortfolioApi {
 
   createClosedPosition(body: Record<string, unknown>): Promise<{ id: string }> {
     return firstValueFrom(this.http.post<{ id: string }>(`${BASE}/v2/closed-positions`, body));
+  }
+
+  wecity(): Promise<WecityData> {
+    return firstValueFrom(this.http.get<WecityData>(`${BASE}/v2/wecity`));
+  }
+
+  wecityScan(): Promise<{ read: number; added: number }> {
+    return firstValueFrom(this.http.post<{ read: number; added: number }>(`${BASE}/v2/wecity/scan`, {}));
+  }
+
+  wecityTopup(body: { sourceId: string; day: string; amountEur: number }): Promise<unknown> {
+    return firstValueFrom(this.http.post(`${BASE}/v2/wecity/topups`, body));
+  }
+
+  wecityAmortization(body: { sourceId: string; assetId: string; day: string; principalEur: number; interestEur: number }): Promise<unknown> {
+    return firstValueFrom(this.http.post(`${BASE}/v2/wecity/amortizations`, body));
+  }
+
+  wecityIgnore(body: { sourceId: string; kind: string; day: string; undo?: boolean }): Promise<unknown> {
+    return firstValueFrom(this.http.post(`${BASE}/v2/wecity/items/ignore`, body));
+  }
+
+  wecityBalance(balanceEur: number): Promise<unknown> {
+    return firstValueFrom(this.http.post(`${BASE}/v2/wecity/balance`, { balanceEur }));
   }
 
   realEstate(): Promise<RealEstateTicket[]> {

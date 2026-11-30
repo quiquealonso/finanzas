@@ -33,3 +33,20 @@
 .dialog-foot .spacer { flex: 1; }
 
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* WeCity wallet and news (src/wecity.ts) */
+.wallet { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.w-main { display: flex; flex-direction: column; gap: 2px; }
+.w-main strong { font-size: 26px; font-weight: 600; }
+.w-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.news ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.news li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+.news li:first-child { border-top: 0; }
+.n-text { flex: 1; min-width: 0; }
+.tag { flex: none; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
+.tag.in { background: var(--accent-soft); color: var(--accent-text); }
+.tag.pay { background: var(--up-soft); color: var(--up); }
+.offers { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; }

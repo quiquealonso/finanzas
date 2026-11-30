@@ -7,6 +7,60 @@
     <button class="btn primary" type="button" (click)="openNew()">+ Nuevo ticket</button>
   </div>
 
+  @if (showWecity() && wecity(); as w) {
+    <section class="wallet card">
+      <div class="w-main">
+        <span class="faint small">Saldo en WeCity</span>
+        <strong class="num">{{ fmt.formatMoney(w.wallet.balanceEur) }}</strong>
+        <small class="faint">
+          @if (w.wallet.pendingEur > 0) { {{ fmt.formatSignedMoney(w.wallet.pendingEur) }} por apuntar · }
+          Recargas, tickets y amortizaciones apuntados en la app
+        </small>
+      </div>
+      <div class="w-actions">
+        <button type="button" class="btn sm" (click)="openBalance()" title="Pon el saldo que ves en la web de WeCity">Ajustar al real</button>
+        <button type="button" class="btn sm" (click)="scan()" [disabled]="scanning()">{{ scanning() ? 'Leyendo…' : 'Buscar en el correo' }}</button>
+        @if (w.lastScanAt) { <span class="faint small">Correo leído {{ fmt.formatDay(w.lastScanAt.slice(0, 10)) }}</span> }
+      </div>
+    </section>
+
+    @if (news().topups.length || news().amortizations.length) {
+      <section class="card news">
+        <div class="card-head"><h2>Novedades de WeCity</h2><span class="faint small">Desde el {{ fmt.formatDay(w.since) }}</span></div>
+        <ul>
+          @for (t of news().topups; track t.sourceId) {
+            <li>
+              <span class="tag in">Recarga</span>
+              <div class="n-text"><strong class="num">{{ fmt.formatMoney(t.amountEur) }}</strong> al wallet · {{ fmt.formatDay(t.day) }}<div class="faint small">{{ t.source }}</div></div>
+              <button type="button" class="btn sm primary" (click)="applyTopup(t)" [disabled]="saving()">Apuntar</button>
+              <button type="button" class="btn sm link" (click)="ignore(t.sourceId, 'topup', t.day)">Ignorar</button>
+            </li>
+          }
+          @for (a of news().amortizations; track a.sourceId) {
+            <li>
+              <span class="tag pay">{{ a.total ? 'Amortización total' : 'Amortización' }}</span>
+              <div class="n-text">
+                <strong>{{ a.project }}</strong> · {{ fmt.formatDay(a.day) }}
+                @if (a.problem === 'collected') {
+                  <div class="faint small">Este ticket ya está cobrado en la app: seguramente ya lo apuntaste.</div>
+                } @else if (a.problem === 'missing') {
+                  <div class="faint small">No hay ningún ticket con ese nombre: créalo primero (o renómbralo igual).</div>
+                } @else {
+                  <div class="faint small">
+                    Tu parte: {{ fmt.formatMoney(a.principalEur ?? 0) }} de capital{{ a.nominalPct !== null ? ' (' + a.nominalPct + ' % del nominal)' : '' }}
+                    + {{ fmt.formatMoney(a.interestEur ?? 0) }} de intereses
+                  </div>
+                }
+              </div>
+              @if (!a.problem) { <button type="button" class="btn sm primary" (click)="openAmortization(a)" [disabled]="saving()">Apuntar cobro</button> }
+              <button type="button" class="btn sm link" (click)="ignore(a.sourceId, 'amortization', a.day)">Ignorar</button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+
   <div class="kpis">
     <div class="kpi"><span>Capital invertido</span><strong class="num">{{ fmt.formatMoney(kpis().invested) }}</strong><small>{{ kpis().count }} {{ kpis().count === 1 ? 'ticket' : 'tickets' }} en curso</small></div>
     <div class="kpi"><span>Intereses generados</span><strong class="num up">{{ fmt.formatSignedMoney(kpis().accrued) }}</strong><small>de {{ fmt.formatMoney(kpis().expected) }} previstos al vencer</small></div>
@@ -110,6 +164,18 @@
         <h2>Nuevo ticket</h2>
         <button type="button" class="btn link" (click)="newDraft = null" aria-label="Cerrar">✕</button>
       </div>
+      @if (offers().length) {
+        <div class="field">
+          <span>Proyectos abiertos estos días (rellena rentabilidad y plazo)</span>
+          <div class="offers">
+            @for (o of offers(); track o.subject + o.day) {
+              <button type="button" class="chip" (click)="useOffer(o)" [title]="o.subject + ' · ' + fmt.formatDay(o.day)">
+                {{ o.city }} · {{ o.ratePct }} % {{ o.rateKind }}{{ o.termMonths ? ' · ' + o.termMonths + ' m' : '' }}
+              </button>
+            }
+          </div>
+        </div>
+      }
       <div class="grid-2">
         <label class="field">
           <span>Proyecto</span>
@@ -141,6 +207,12 @@
         <span>Fecha de inicio</span>
         <input type="date" name="start" [(ngModel)]="d.startDate" [max]="today" />
       </label>
+      @if (hasCash(d.bankName)) {
+        <label class="check">
+          <input type="checkbox" name="useCash" [(ngModel)]="d.useCash" />
+          <span>Pagado con el saldo de {{ d.bankName }} (lo resta del saldo)</span>
+        </label>
+      }
       @if (preview(d); as p) {
         <div class="summary-box">
           Vence el <strong>{{ fmt.formatDay(p.end) }}</strong>: cobrarás unos
@@ -216,6 +288,55 @@
       <div class="dialog-foot">
         <button type="button" class="btn" (click)="collectDraft = null">Cancelar</button>
         <button type="submit" class="btn primary" [disabled]="saving()">Registrar cobro</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (amortDraft; as d) {
+  <div class="dialog-backdrop" (click)="amortDraft = null">
+    <form class="dialog" (click)="$event.stopPropagation()" (ngSubmit)="saveAmortization()" autocomplete="off">
+      <div class="dialog-head">
+        <h2>Amortización de {{ d.item.ticketName }}</h2>
+        <button type="button" class="btn link" (click)="amortDraft = null" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted small">
+        Calculado del correo: tu ticket × {{ d.item.nominalPct ?? '—' }} % del nominal, e intereses en la misma proporción.
+        Compáralo con lo que ha entrado en tu wallet (puede haber retención) y corrígelo si hace falta.
+      </p>
+      <div class="grid-3">
+        <label class="field"><span>Fecha</span><input type="date" name="day" [(ngModel)]="d.day" [max]="today" /></label>
+        <label class="field"><span>Capital devuelto (€)</span><input type="number" name="p" step="any" min="0" [(ngModel)]="d.principalEur" /><span class="hint">Quedan {{ fmt.formatMoney(d.item.leftEur) }}</span></label>
+        <label class="field"><span>Intereses (€)</span><input type="number" name="i" step="any" min="0" [(ngModel)]="d.interestEur" /></label>
+      </div>
+      <div class="summary-box">
+        Entran <strong>{{ fmt.formatMoney(d.principalEur + d.interestEur) }}</strong> en el saldo de WeCity.
+        @if (d.principalEur >= d.item.leftEur - 0.01) { El ticket queda cobrado. } @else { El ticket sigue con {{ fmt.formatMoney(d.item.leftEur - d.principalEur) }}. }
+        Los intereses cuentan como ganancia (Ventas y Fiscalidad).
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" (click)="amortDraft = null">Cancelar</button>
+        <button type="submit" class="btn primary" [disabled]="saving()">Apuntar cobro</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (balanceDraft; as d) {
+  <div class="dialog-backdrop" (click)="balanceDraft = null">
+    <form class="dialog" (click)="$event.stopPropagation()" (ngSubmit)="saveBalance()" autocomplete="off">
+      <div class="dialog-head">
+        <h2>Saldo real de WeCity</h2>
+        <button type="button" class="btn link" (click)="balanceDraft = null" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted small">
+        Pon el saldo que ves en tu wallet de la web de WeCity. La app apunta la diferencia como ingreso o retirada de hoy y,
+        desde ahora, solo te propone las recargas y amortizaciones nuevas.
+      </p>
+      <label class="field"><span>Saldo del wallet (€)</span><input type="number" name="b" step="any" min="0" [(ngModel)]="d.balanceEur" /></label>
+      <div class="dialog-foot">
+        <button type="button" class="btn" (click)="balanceDraft = null">Cancelar</button>
+        <button type="submit" class="btn primary" [disabled]="saving()">Ajustar</button>
       </div>
     </form>
   </div>

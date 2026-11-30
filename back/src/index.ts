@@ -27,6 +27,7 @@ import { registerBankingCallback, registerBankingRoutes } from "./banking";
 import { registerStatementRoutes } from "./bank-statements";
 import { registerBankInvestmentRoutes } from "./bank-investments";
 import { registerTaxRoutes } from "./tax";
+import { registerWecityRoutes } from "./wecity";
 
 dotenv.config();
 
@@ -81,6 +82,7 @@ registerBankingRoutes(app);
 registerStatementRoutes(app);
 registerBankInvestmentRoutes(app);
 registerTaxRoutes(app);
+registerWecityRoutes(app);
 
 type ApiAssetType = "liquido" | "fondo" | "accion" | "etf" | "cripto" | "inmobiliario";
 type ApiMarketProvider = 'stooq' | 'alphavantage' | 'yahoo';

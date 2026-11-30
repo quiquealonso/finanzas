@@ -30,6 +30,7 @@ se crea con los SQL de `back/supabase/` y se consulta con SQL directo (`$queryRa
 | `users` | compartida | users.sql | user1, user2 |
 | `closing_sections`, `closing_rows` | usuario | closings.sql | Hoja de cierres mensuales |
 | `goals` | usuario | goals.sql | Objetivos de patrimonio |
+| `wecity_items`, `wecity_state` | usuario | wecity.sql | WeCity: correos leídos (recargas, amortizaciones, proyectos) y pagos al wallet, con lo que se hizo con cada uno |
 | `tax_inputs` | usuario | tax.sql | Fiscalidad: por año, dividendos, otros intereses, retenciones y pérdidas pendientes de antes de la app |
 | `allocation_targets` | usuario | allocation.sql | Reparto objetivo (Composición) |
 | `news_items`, `news_digests` | usuario | news.sql | Tablón de noticias y resumen semanal |

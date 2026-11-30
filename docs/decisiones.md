@@ -5,6 +5,13 @@ Formato: **fecha · decisión** — porqué. (Alternativas descartadas.)
 
 ## 2026-11
 
+- **2026-11-30 · WeCity semiautomático: recargas y amortizaciones del correo, el ticket lo elige el usuario** — WeCity no
+  avisa al invertir, y el correo de «informes de seguimiento» es el mismo para todos (54 proyectos, uno del usuario), así
+  que no sirve para saber en qué se invirtió. Lo fiable: las recargas (correo y banco) y las amortizaciones, que nombran
+  tu proyecto. El wallet es un activo líquido para que el saldo cuente en el patrimonio y los tickets salgan de él.
+  Amortización = venta parcial del ticket (los intereses, ganancia). Alternativas descartadas: crear un ticket por cada
+  proyecto anunciado (casi ninguno es del usuario) y raspar la web de WeCity (requiere su contraseña).
+
 - **2026-11-28 · Web de presentación en la raíz y la demo en /demo/** — mismo montaje que PanGestion: quien llega al
   enlace del proyecto ve primero qué es, con capturas, y desde ahí entra a la demo o a la app. Web estática aparte
   (`front/site`), sin Angular, para que cargue al momento. Los enlaces antiguos de la demo siguen funcionando (404.html

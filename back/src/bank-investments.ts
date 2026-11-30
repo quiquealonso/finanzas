@@ -116,6 +116,8 @@ async function candidates(all: boolean) {
     const d = detectInvestment(r, r.bank);
     if (!d) continue;
     if (d.kind === "platform" && d.platform && linked.has(norm(d.platform))) continue;
+    // Money to the WeCity wallet: Inmobiliario turns it into wallet top-ups (src/wecity.ts).
+    if (d.kind === "platform" && (d.platform === "WeCity" || d.platform === "Lemon Way")) continue;
     const amount = Math.abs(r.amount);
     const bank = bankFor(banks, d.platform);
     let asset: { id: string; name: string } | null = null;

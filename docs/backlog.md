@@ -39,7 +39,6 @@ Al pedir un cambio: "mira el backlog, punto X". Al terminarlo se mueve a **Hecho
 - [ ] (Servidor) Despublicar después de la defensa ([09](09-despliegue.md#despublicar-después-de-la-defensa)). Prioridad: alta
 - [ ] (Compartir) Regenerar `finanzas-para-compartir.zip` con lo nuevo (multiusuario, correo, sentimiento, valoraciones). Prioridad: media
 - [ ] (Móvil) **En pausa por decisión del usuario (2026-11-25)**: no se toca la app móvil (`mobile/`) ni se adapta la web a móvil. Cuando se retome: adaptar la app móvil a dos usuarios. Prioridad: en pausa
-- [ ] (Movimientos) Importar WeCity desde el correo (solo hay correos de "Ingreso recibido" y amortizaciones). Prioridad: baja
 - [ ] (Sentimiento) Reddit: requiere que el usuario cree una app gratis en reddit.com/prefs/apps. Prioridad: baja
 - [ ] (Sentimiento) Encuesta AAII como indicador del termómetro. Prioridad: baja
 - [ ] (Resumen) "Pendiente de reinvertir" no se filtra por banco/tipo. Prioridad: baja
@@ -47,8 +46,11 @@ Al pedir un cambio: "mira el backlog, punto X". Al terminarlo se mueve a **Hecho
 
 - [ ] (Fiscalidad) Dividendos automáticos (correo del broker o extracto); Modelo 720/721 (bienes en el extranjero > 50.000 €); pérdidas aplazadas por la regla de los dos meses que se liberan al vender lo recomprado. Prioridad: media
 
+- [ ] (Inmobiliario) WeCity: confirmar con un cobro real si las amortizaciones llegan con retención del 19 % y, si es así, restarla sola; pagos de solo intereses (sin capital). Prioridad: media
+
 ## Hecho
 
+- [x] 2026-11-30 · (Inmobiliario) WeCity: saldo del wallet, recargas (correo y banco) y amortizaciones del correo listas para apuntar; proyectos abiertos para rellenar un ticket nuevo.
 - [x] 2026-11-28 · (Web) Página de presentación del proyecto en la raíz de GitHub Pages; la demo pasa a `/finanzas/demo/`. Paso de Fiscalidad en el tutorial.
 - [x] 2026-11-28 · (Fiscalidad) Página nueva: estimación del IRPF del ahorro por año (ventas FIFO por valor, traspasos, permutas, regla de los dos meses, compensación 4 años, tramos 2025+).
 - [x] 2026-11-27 · (Entrada) Cuenta recién registrada: el tutorial sale en cada acceso (sobre la demo) hasta que lo termina o lo salta.

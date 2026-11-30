@@ -38,7 +38,7 @@ export function madridToday(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
 }
 
-function parseDay(value: unknown): string {
+export function parseDay(value: unknown): string {
   const text = String(value ?? "").slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(Date.parse(text))) {
     throw new HttpError(400, "Fecha no valida.");
@@ -54,7 +54,7 @@ function dayToTimestamp(day: string): Date {
   return new Date(`${day}T12:00:00Z`);
 }
 
-function positive(value: unknown, label: string): number {
+export function positive(value: unknown, label: string): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed <= 0) {
     throw new HttpError(400, `${label} debe ser mayor que 0.`);
@@ -62,7 +62,7 @@ function positive(value: unknown, label: string): number {
   return parsed;
 }
 
-function nonNegative(value: unknown, label: string): number {
+export function nonNegative(value: unknown, label: string): number {
   const parsed = Number(value ?? 0);
   if (!Number.isFinite(parsed) || parsed < 0) {
     throw new HttpError(400, `${label} no puede ser negativo.`);

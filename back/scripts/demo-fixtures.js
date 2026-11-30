@@ -50,6 +50,20 @@ async function main() {
   // Fiscalidad: the current year (the demo answers any year with it).
   save(keyOf("/api/v2/tax"), await get(`/api/v2/tax?year=${new Date().getFullYear()}`));
 
+  // WeCity (Inmobiliario): the demo user has no e-mail, so an invented top-up and a few open projects.
+  const daysAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+  save("v2_wecity", {
+    since: daysAgo(30), lastScanAt: new Date().toISOString(),
+    wallet: { assetId: "demo-wecity-wallet", balanceEur: 135.4, pendingEur: 500 },
+    topups: [{ sourceId: "mail:demo-topup", day: daysAgo(3), amountEur: 500, source: "Correo de WeCity (tarjeta)", status: "new" }],
+    amortizations: [],
+    offers: [
+      { day: daysAgo(2), subject: "🚀 Madrid 11% anual - 12 meses", city: "Madrid", ratePct: 11, rateKind: "anual", termMonths: 12 },
+      { day: daysAgo(6), subject: "🚀 Málaga 12% anual - 18 meses", city: "Málaga", ratePct: 12, rateKind: "anual", termMonths: 18 },
+      { day: daysAgo(9), subject: "👉 Lisboa 14% total", city: "Lisboa", ratePct: 14, rateKind: "total", termMonths: null },
+    ],
+  });
+
   // Closings: every year with data.
   for (const y of [2024, 2025, 2026]) save(keyOf(`/api/v2/closings?year=${y}`), await get(`/api/v2/closings?year=${y}`));
   save(keyOf("/api/v2/closings"), await get("/api/v2/closings"));
