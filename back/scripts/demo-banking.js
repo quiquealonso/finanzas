@@ -45,8 +45,8 @@ for (let m = 0; m <= lastMonth; m++) {
   for (let i = 0; i < 5; i++) add(...pick([B, T]), d(m, 1 + Math.floor(rnd() * 28)), -money(6, 48), pick(["BAR LA ESQUINA", "TELEPIZZA", "GLOVO", "STARBUCKS", "RESTAURANTE EL PATIO", "100 MONTADITOS"]));
   for (let i = 0; i < 3; i++) add(...T, d(m, 1 + Math.floor(rnd() * 28)), -money(10, 60), pick(["REPSOL", "RENFE VIAJEROS", "CABIFY", "BICIMAD"]));
   for (let i = 0; i < 2; i++) add(...pick([B, T]), d(m, 1 + Math.floor(rnd() * 28)), -money(15, 120), pick(["AMAZON EU SARL", "ZARA", "DECATHLON", "PRIMARK"]));
-  if (rnd() < 0.6) add(...B, d(m, 1 + Math.floor(rnd() * 28)), -money(10, 40), "BIZUM ENVIADO CENA", "AMIGO DEMO");
-  if (rnd() < 0.4) add(...B, d(m, 1 + Math.floor(rnd() * 28)), money(10, 30), "BIZUM RECIBIDO", "AMIGA DEMO");
+  if (rnd() < 0.6) add(...B, d(m, 1 + Math.floor(rnd() * 28)), -money(10, 40), "BIZUM // BIZUM // ENVIADO: Cena", "*****"); // BBVA hides the other person
+  if (rnd() < 0.4) add(...B, d(m, 1 + Math.floor(rnd() * 28)), money(10, 30), "BIZUM // BIZUM // RECIBIDO: Entradas concierto", "AMIGA;DEMO");
   if (rnd() < 0.35) add(...T, d(m, 1 + Math.floor(rnd() * 28)), -money(20, 70), pick(["FARMACIA CENTRAL", "OPTICA VISION"]));
   if (m === 2 || m === 7) add(...T, d(m, 10), -money(180, 420), pick(["RYANAIR", "BOOKING.COM", "AIRBNB"]));
   if (m === 8) add(...B, d(m, 9), -420, "MATRICULA UNIVERSIDAD", "UNIVERSIDAD EJEMPLO");
@@ -69,5 +69,12 @@ const status = {
 const banks = { banks: [{ name: "BBVA", country: "ES", logo: null, beta: false, days: 180 }, { name: "Trade Republic", country: "DE", logo: null, beta: false, days: 180 }] };
 fs.writeFileSync(path.join(OUT, "v2_banking_status.json"), JSON.stringify(status));
 fs.writeFileSync(path.join(OUT, "v2_banking_transactions.json"), JSON.stringify({ transactions: txs }));
+fs.writeFileSync(path.join(OUT, "v2_banking_transactions__from-all.json"), JSON.stringify({ transactions: txs }));
 fs.writeFileSync(path.join(OUT, "v2_banking_banks.json"), JSON.stringify(banks));
+// Gastos → «Categorías y reglas»: two example rules of the user.
+const rules = [["BAR LA ESQUINA", "restaurantes"], ["UNIVERSIDAD EJEMPLO", "educacion"]].map(([pattern, category], i) => ({
+  id: `demo-rule-${i + 1}`, pattern, category, createdAt: now.toISOString(),
+  movements: txs.filter((t) => `${t.description} ${t.counterparty ?? ""}`.toUpperCase().includes(pattern)).length,
+}));
+fs.writeFileSync(path.join(OUT, "v2_banking_rules.json"), JSON.stringify({ rules }));
 console.log(`${txs.length} movimientos inventados guardados en front/public/demo/`);

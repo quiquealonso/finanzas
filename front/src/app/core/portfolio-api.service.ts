@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AllocationTarget, BankingBank, BankingStatus, BankTx, BenchmarkData, CalendarDay, CalendarDayDetail, ClosingSheet, Goal, GoalsData, IntradayData, MagicFormulaData, MonthlyData, Movement, NewsData, PerpsData, WalletsData, Overview, PriceQuote, RealEstateTicket, RealizedData, RecurringData, TaxData, TaxInputs, WecityData } from './portfolio.models';
+import { AllocationTarget, BankingBank, BankingStatus, BankTx, SpendCategory, SpendRule, BenchmarkData, CalendarDay, CalendarDayDetail, ClosingSheet, Goal, GoalsData, IntradayData, MagicFormulaData, MonthlyData, Movement, NewsData, PerpsData, WalletsData, Overview, PriceQuote, RealEstateTicket, RealizedData, RecurringData, TaxData, TaxInputs, WecityData } from './portfolio.models';
 import { API_ORIGIN } from './api-origin';
 
 const BASE = `${API_ORIGIN}/api`;
@@ -235,6 +235,24 @@ export class PortfolioApi {
   }
   bankingTransactions(from: string): Promise<{ transactions: BankTx[] }> {
     return firstValueFrom(this.http.get<{ transactions: BankTx[] }>(`${BASE}/v2/banking/transactions`, { params: { from } }));
+  }
+  bankingRules(): Promise<{ rules: SpendRule[] }> {
+    return firstValueFrom(this.http.get<{ rules: SpendRule[] }>(`${BASE}/v2/banking/rules`));
+  }
+  bankingAddRule(pattern: string, category: string): Promise<{ reclassified: number }> {
+    return firstValueFrom(this.http.post<{ reclassified: number }>(`${BASE}/v2/banking/rules`, { pattern, category }));
+  }
+  bankingDeleteRule(id: string): Promise<{ reclassified: number }> {
+    return firstValueFrom(this.http.delete<{ reclassified: number }>(`${BASE}/v2/banking/rules/${id}`));
+  }
+  bankingAddCategory(c: { name: string; kind: string; color: string }): Promise<SpendCategory> {
+    return firstValueFrom(this.http.post<SpendCategory>(`${BASE}/v2/banking/categories`, c));
+  }
+  bankingEditCategory(code: string, c: { name: string; color: string }): Promise<unknown> {
+    return firstValueFrom(this.http.patch(`${BASE}/v2/banking/categories/${code}`, c));
+  }
+  bankingDeleteCategory(code: string): Promise<{ reclassified: number }> {
+    return firstValueFrom(this.http.delete<{ reclassified: number }>(`${BASE}/v2/banking/categories/${code}`));
   }
   bankingSetCategory(id: string, category: string, learn?: string): Promise<{ ok: boolean; applied: number }> {
     return firstValueFrom(this.http.patch<{ ok: boolean; applied: number }>(`${BASE}/v2/banking/transactions/${id}`, { category, learn }));

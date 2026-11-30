@@ -48,6 +48,7 @@ se crea con los SQL de `back/supabase/` y se consulta con SQL directo (`$queryRa
 | `bank_accounts` | usuario | banking.sql | Cuentas de cada permiso: nombre, IBAN, saldo; `accountKey` (IBAN) las mantiene al renovar el permiso |
 | `bank_transactions` | usuario | banking.sql | Movimientos (importe con signo, concepto, contraparte, categoría y quién la puso, `internal` = traspaso/inversión) |
 | `bank_transactions."invStatus"`, `"invOperationId"` | usuario | banking.sql | Inversión detectada: revisada (`done`, con la operación de la cartera) o `ignored` |
+| `spend_categories` | usuario | spend-categories.sql | Categorías de Gastos creadas por el usuario (nombre, tipo, color) |
 | `spend_rules` | usuario | banking.sql | Reglas aprendidas: texto → categoría |
 | `betting_houses`, `betting_transactions` | usuario | (Prisma) | Apuestas (oculto a user2) |
 

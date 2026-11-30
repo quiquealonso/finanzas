@@ -5,6 +5,13 @@ Formato: **fecha · decisión** — porqué. (Alternativas descartadas.)
 
 ## 2026-11
 
+- **2026-11-30 · Categorías de Gastos definibles por el usuario** — antes solo había las de la app (en el código) y las
+  reglas aprendidas al cambiar un movimiento, sin forma de verlas ni quitarlas. Ahora categorías propias en
+  `spend_categories` (con RLS, como las reglas) y un diálogo con reglas y categorías. Las de la app no se editan: sus
+  reglas por comercio dependen del código. Alternativa descartada: copiar todas las categorías a la base de datos por
+  usuario (más migraciones y la demo dejaría de valer tal cual). La vista por categoría se calcula en el navegador con
+  los movimientos ya cargados (pocos miles al año).
+
 - **2026-11-30 · Permisos de Google y del banco en ventana emergente** — Google y los bancos no se dejan cargar dentro de
   un iframe, así que un diálogo con su pantalla dentro no es posible. La ventana emergente se cierra sola y la app pide
   el resultado al back por el `state` de un solo uso (cada 2 s, o al momento si la ventana avisa por `postMessage`). No

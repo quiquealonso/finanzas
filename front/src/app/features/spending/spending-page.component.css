@@ -16,7 +16,7 @@
 .acc.off { opacity: 0.55; }
 .err { color: var(--down); }
 
-.period { padding: 10px 12px; }
+.period { padding: 10px 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
 .seg button { border: 0; background: var(--surface); color: var(--text-2); font: inherit; font-size: 13px; height: 32px; padding: 0 12px; cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--border); }
@@ -74,3 +74,22 @@ select.cat-sel.auto { color: var(--text-2); }
 .logo-ph { display: inline-flex; align-items: center; justify-content: center; color: #333; font-weight: 700; }
 .bank-name { flex: 1; font-weight: 500; }
 .dialog-actions { display: flex; justify-content: flex-end; }
+
+/* Bizum rows: direction chip; the other person is often hidden by the bank. */
+.chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; margin-right: 6px; vertical-align: 1px; }
+.chip.bizum { background: color-mix(in srgb, #06b6d4 16%, transparent); color: #0891b2; }
+.chip.bizum.in { background: var(--accent-soft); color: var(--accent-text); }
+
+/* View by category */
+table.matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.matrix th { font-size: 12px; font-weight: 600; color: var(--text-3); padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+table.matrix th.r { text-align: right; }
+table.matrix td { padding: 5px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.matrix tbody tr:hover, table.matrix tr.on { background: var(--surface-2); }
+table.matrix td.cell { cursor: pointer; background: color-mix(in srgb, var(--down) calc(var(--heat, 0) * 22%), transparent); }
+table.matrix td.cell:hover { outline: 1px solid var(--accent); outline-offset: -1px; }
+table.matrix td.cell.zero { cursor: default; color: var(--text-3); background: none; }
+table.matrix td.strong { font-weight: 600; }
+table.matrix tfoot td { font-weight: 600; border-top: 2px solid var(--border); border-bottom: 0; }
+.cat-link { border: 0; background: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; }
+.cat-link:hover { color: var(--accent-text); }

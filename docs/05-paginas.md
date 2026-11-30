@@ -67,6 +67,19 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
 - Límite: "Pendiente de reinvertir" no se filtra.
 
 ## Gastos · `features/spending` · nueva 2026-11-25
+- **Categorías y reglas** (2026-11-30, `spend-categories-dialog.component.ts`): botón en «Por categoría» y en
+  Movimientos. Pestaña **Reglas**: «si el concepto contiene X → categoría» (`spend_rules`), añadir y quitar; al cambiar
+  una se reclasifica todo lo automático (nunca lo puesto a mano). Pestaña **Categorías**: las de la app y **las tuyas**
+  (`spend_categories`, código `u_…`: nombre, color y si es gasto, ingreso o no cuenta). Borrar una quita sus reglas y
+  sus movimientos vuelven a clasificarse solos.
+- **Por categoría** (2026-11-30): tabla categoría × meses del año (o × años), con total y media al mes; gastos o
+  ingresos; color más intenso cuanto más gasto. Pulsar una cifra filtra la tabla de movimientos por esa categoría y
+  mes (o año); pulsar el nombre, la categoría en todo el año. Mismas cifras que los KPIs (sin traspasos ni inversión).
+- **Años** (2026-11-30): se leen los movimientos de todos los años (`/api/v2/banking/transactions?from=all`); con más
+  de uno, arriba se elige el año.
+- **Bizum** (2026-11-30): «↑ Bizum a Nombre» / «↓ Bizum de Nombre» y el concepto debajo entre comillas. BBVA manda el
+  Bizum como «BIZUM // BIZUM // ENVIADO: concepto» y por Open Banking **tapa el nombre de la otra persona con
+  «*****»** (casi todos): entonces sale «Bizum enviado / recibido» solo con el concepto.
 - **Conectar en ventana emergente** (2026-11-30, `shared/consent-popup.ts`, `back/src/consent-result.ts`): el permiso de
   Google o del banco se abre en una ventana pequeña que se cierra sola al volver; el resultado («Gmail conectado»,
   «X conectado: N cuentas…» o el error) sale en un diálogo de la app y la lista se recarga. Si el navegador bloquea la

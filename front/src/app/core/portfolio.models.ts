@@ -448,7 +448,8 @@ export interface BenchmarkData {
 }
 
 /** Page Gastos (Open Banking, read only). */
-export interface SpendCategory { code: string; name: string; kind: 'expense' | 'income' | 'internal'; color: string }
+export interface SpendCategory { code: string; name: string; kind: 'expense' | 'income' | 'internal'; color: string; own?: boolean }
+export interface SpendRule { id: string; pattern: string; category: string; createdAt: string; movements: number }
 export interface BankingAccount { id: string; linkId: string; name: string; iban: string | null; currency: string; balance: number | null; balanceAt: string | null; hidden: boolean; movements: number }
 export interface BankingLink { id: string; aspsp: string; country: string; validUntil: string; status: 'active' | 'expired'; lastSyncAt: string | null; lastError: string | null; createdAt: string; accounts: BankingAccount[] }
 export interface BankingStatus { configured: boolean; redirectUrl: string; categories: SpendCategory[]; links: BankingLink[] }

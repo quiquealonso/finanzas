@@ -84,11 +84,18 @@
 
       <!-- Period -->
       <section class="card period">
+        @if (years().length > 1) {
+          <div class="seg">
+            @for (y of years(); track y) {
+              <button type="button" [class.on]="year() === y" (click)="setYear(y)">{{ y }}</button>
+            }
+          </div>
+        }
         <div class="seg months">
           @for (m of byMonth(); track m.m) {
             <button type="button" [class.on]="month() === m.m" (click)="month.set(m.m)">{{ m.name }}</button>
           }
-          <button type="button" [class.on]="month() === null" (click)="month.set(null)">{{ year }}</button>
+          <button type="button" [class.on]="month() === null" (click)="month.set(null)">Todo {{ year() }}</button>
         </div>
       </section>
 
@@ -96,7 +103,7 @@
       @let k = kpis();
       <section class="kpis">
         <div class="card kpi"><span class="faint small">Efectivo en tus cuentas</span><strong class="num">{{ money(cash().total) }}</strong><span class="faint small">{{ cash().accounts }} cuenta(s), hoy</span></div>
-        <div class="card kpi"><span class="faint small">Ingresos · {{ month() === null ? year : MONTHS[month()!] }}</span><strong class="num up">{{ money(k.income) }}</strong></div>
+        <div class="card kpi"><span class="faint small">Ingresos · {{ month() === null ? year() : MONTHS[month()!] + ' ' + year() }}</span><strong class="num up">{{ money(k.income) }}</strong></div>
         <div class="card kpi"><span class="faint small">Gastos</span><strong class="num down">{{ money(k.spent) }}</strong></div>
         <div class="card kpi">
           <span class="faint small">Ahorro</span>
@@ -152,13 +159,73 @@
         </section>
       }
 
-      <!-- Movements -->
-      <section class="card">
+      <!-- By category: months of the year (or years) side by side; a cell filters the movements below. -->
+      @let mx = matrix();
+      <section class="card" data-tour="spend-matrix">
         <div class="card-head wrap">
-          <h2>Movimientos</h2>
+          <div>
+            <h2>Por categoría</h2>
+            <span class="faint small">{{ matrixBy() === 'years' ? 'Cada año' : 'Cada mes de ' + year() }} · pulsa una cifra para ver sus movimientos</span>
+          </div>
           <div class="filters">
+            <div class="seg">
+              <button type="button" [class.on]="matrixSide() === 'expense'" (click)="matrixSide.set('expense')">Gastos</button>
+              <button type="button" [class.on]="matrixSide() === 'income'" (click)="matrixSide.set('income')">Ingresos</button>
+            </div>
+            <div class="seg">
+              <button type="button" [class.on]="matrixBy() === 'months'" (click)="matrixBy.set('months')">Por meses</button>
+              <button type="button" [class.on]="matrixBy() === 'years'" (click)="matrixBy.set('years')">Por años</button>
+            </div>
+            <button type="button" class="btn sm" (click)="categoriesOpen.set(true)">Categorías y reglas</button>
+          </div>
+        </div>
+        @if (mx.rows.length) {
+          <div class="table-wrap">
+            <table class="matrix">
+              <thead>
+                <tr>
+                  <th>Categoría</th>
+                  @for (c of mx.cols; track c.key) { <th class="r">{{ c.label }}</th> }
+                  <th class="r">Total</th>
+                  @if (mx.avg !== null) { <th class="r">Media/mes</th> }
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of mx.rows; track r.code) {
+                  <tr [class.on]="filterCat() === r.code">
+                    <td><button type="button" class="cat-link" (click)="pick(r.code, null, movementsCard)"><span class="dot" [style.background]="r.color"></span>{{ r.name }}</button></td>
+                    @for (v of r.cells; track $index) {
+                      <td class="r num cell" [class.zero]="!v" [style.--heat]="v / mx.max" (click)="v && pick(r.code, $index, movementsCard)"
+                          [title]="v ? r.name + ' · ' + mx.cols[$index].label + ': ' + money(v) : ''">{{ v ? money0(v) : '·' }}</td>
+                    }
+                    <td class="r num strong">{{ money0(r.total) }}</td>
+                    @if (r.avg !== null) { <td class="r num faint">{{ money0(r.avg) }}</td> }
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>Total</td>
+                  @for (v of mx.totals; track $index) { <td class="r num">{{ money0(v) }}</td> }
+                  <td class="r num">{{ money0(mx.grand) }}</td>
+                  @if (mx.avg !== null) { <td class="r num">{{ money0(mx.avg) }}</td> }
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        } @else {
+          <p class="faint">Sin {{ matrixSide() === 'expense' ? 'gastos' : 'ingresos' }} en este periodo.</p>
+        }
+      </section>
+
+      <!-- Movements -->
+      <section class="card" #movementsCard>
+        <div class="card-head wrap">
+          <h2>Movimientos · {{ month() === null ? year() : MONTHS[month()!] + ' ' + year() }}</h2>
+          <div class="filters">
+            <button type="button" class="btn sm link" (click)="categoriesOpen.set(true)">Categorías y reglas</button>
             <input type="search" placeholder="Buscar…" [ngModel]="search()" (ngModelChange)="search.set($event)" />
-            <select [ngModel]="filterCat()" (ngModelChange)="filterCat.set($event)">
+            <select [ngModel]="filterCat()" (ngModelChange)="filterCat.set($event)" [style.border-left]="filterCat() ? '4px solid ' + (cat(filterCat())?.color ?? 'var(--border)') : null">
               <option value="">Todas las categorías</option>
               @for (c of categories(); track c.code) { <option [value]="c.code">{{ c.name }}</option> }
             </select>
@@ -183,9 +250,16 @@
               @for (t of rows(); track t.id) {
                 <tr [class.internal]="t.internal">
                   <td class="nowrap">{{ day(t.date) }}</td>
+                  @let v = view(t);
                   <td>
-                    <div class="desc">{{ t.counterparty || t.description }}</div>
-                    @if (t.counterparty && t.description && t.description !== t.counterparty) { <div class="faint small desc">{{ t.description }}</div> }
+                    <div class="desc">
+                      @if (v.bizum) {
+                        <span class="chip bizum" [class.in]="v.bizum === 'in'"
+                              title="Bizum. BBVA no da por Open Banking el nombre de la otra persona (lo manda como «*****»)">{{ v.bizum === 'in' ? '↓' : '↑' }} Bizum</span>
+                      }
+                      {{ v.title }}
+                    </div>
+                    @if (v.sub) { <div class="faint small desc">{{ v.sub }}</div> }
                     @if (t.bettingHouse) { <div class="invested small" title="Apuntado solo en Apuestas">↳ En Apuestas · {{ t.bettingHouse }}</div> }
                     @if (t.investedIn) { <div class="invested small" [title]="'Enlazado con tu cartera (' + (t.investedType === 'SELL' ? 'venta' : 'compra') + ' del ' + day(t.investedOn!) + ')'">↳ {{ t.investedType === 'SELL' ? 'Venta de' : 'Invertido en' }} {{ t.investedIn }}</div> }
                   </td>
@@ -209,6 +283,10 @@
     }
   }
 </div>
+
+@if (categoriesOpen()) {
+  <app-spend-categories-dialog [categories]="categories()" (closed)="categoriesClosed($event)" />
+}
 
 <!-- Connect a bank -->
 @if (connectOpen()) {

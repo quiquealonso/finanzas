@@ -83,6 +83,13 @@ export const CATEGORIES: Category[] = [
 ];
 const CATEGORY = new Map(CATEGORIES.map((c) => [c.code, c]));
 
+/** The app's categories plus the user's own ones (spend_categories, code "u_…"). */
+async function allCategories(): Promise<Array<Category & { own?: boolean }>> {
+  const own = await prisma.$queryRawUnsafe<Category[]>(`select code, name, kind, color from spend_categories order by "createdAt"`);
+  return [...CATEGORIES, ...own.map((c) => ({ ...c, own: true }))];
+}
+const slug = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30);
+
 /** Built-in rules (merchant names common in Spain). Checked after the user's own rules. */
 const BUILTIN: Array<[RegExp, string, ("out" | "in")?]> = [
   [/N[OÓ]MINA|SALARIO|PAYROLL/, "nomina", "in"],
@@ -321,7 +328,7 @@ export function registerBankingRoutes(app: Express): void {
     res.json({
       configured: bankingConfigured(),
       redirectUrl: REDIRECT_URL(),
-      categories: CATEGORIES,
+      categories: await allCategories(),
       links: links.map((l) => ({ ...l, accounts: accounts.filter((a) => a.linkId === l.id).map((a) => ({ ...a, iban: maskIban(a.iban) })) })),
     });
   }));
@@ -376,7 +383,8 @@ export function registerBankingRoutes(app: Express): void {
   }));
 
   app.get("/api/v2/banking/transactions", handler(async (req, res) => {
-    const from = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.from ?? "")) ? String(req.query.from) : yearStart();
+    // from=all: every year (the view by category and year).
+    const from = req.query.from === "all" ? "1900-01-01" : /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.from ?? "")) ? String(req.query.from) : yearStart();
     const rows = await prisma.$queryRawUnsafe<any[]>(
       `select t.id, to_char(t."bookingDate", 'YYYY-MM-DD') as date, t.amount::float as amount, t.currency, t.description,
               t.counterparty, t.category, t."categorySource", t.internal, t.note, a.name as account, l.aspsp as bank,
@@ -392,10 +400,71 @@ export function registerBankingRoutes(app: Express): void {
     res.json({ transactions: rows });
   }));
 
+  // ---- Categories and rules, defined by the user (Gastos → «Categorías y reglas»).
+  app.post("/api/v2/banking/categories", handler(async (req, res) => {
+    const name = String(req.body?.name ?? "").trim().slice(0, 40);
+    const kind = String(req.body?.kind ?? "expense");
+    const color = /^#[0-9a-f]{6}$/i.test(String(req.body?.color ?? "")) ? String(req.body.color) : "#94a3b8";
+    if (name.length < 2) throw new HttpError(400, "Ponle un nombre.");
+    if (!["expense", "income", "internal"].includes(kind)) throw new HttpError(400, "Tipo desconocido.");
+    const all = await allCategories();
+    if (all.some((c) => c.name.toLowerCase() === name.toLowerCase())) throw new HttpError(400, `Ya hay una categoría «${name}».`);
+    const code = `u_${slug(name) || "cat"}`;
+    if (all.some((c) => c.code === code)) throw new HttpError(400, `Ya hay una categoría parecida a «${name}».`);
+    await prisma.$executeRawUnsafe(`insert into spend_categories (code, name, kind, color) values ($1, $2, $3, $4)`, code, name, kind, color);
+    res.json({ code, name, kind, color, own: true });
+  }));
+
+  app.patch("/api/v2/banking/categories/:code", handler(async (req, res) => {
+    const name = String(req.body?.name ?? "").trim().slice(0, 40);
+    const color = /^#[0-9a-f]{6}$/i.test(String(req.body?.color ?? "")) ? String(req.body.color) : null;
+    if (name.length < 2) throw new HttpError(400, "Ponle un nombre.");
+    const n = await prisma.$executeRawUnsafe(`update spend_categories set name = $2, color = coalesce($3, color) where code = $1`, req.params.code, name, color);
+    if (!n) throw new HttpError(404, "Solo se pueden cambiar tus categorías.");
+    res.json({ ok: true });
+  }));
+
+  // Deleting one: its rules go and its movements are classified again automatically.
+  app.delete("/api/v2/banking/categories/:code", handler(async (req, res) => {
+    const code = String(req.params.code);
+    const n = await prisma.$executeRawUnsafe(`delete from spend_categories where code = $1`, code);
+    if (!n) throw new HttpError(404, "Solo se pueden borrar tus categorías.");
+    await prisma.$executeRawUnsafe(`delete from spend_rules where category = $1`, code);
+    await prisma.$executeRawUnsafe(`update bank_transactions set "categorySource" = 'default' where category = $1`, code);
+    res.json({ ok: true, reclassified: await classifyAll(false) });
+  }));
+
+  app.get("/api/v2/banking/rules", handler(async (_req, res) => {
+    const rules = await prisma.$queryRawUnsafe<any[]>(
+      `select r.id, r.pattern, r.category, r."createdAt",
+              (select count(*)::int from bank_transactions t where t.category = r.category and t."categorySource" = 'learned'
+                 and upper(t.description || ' ' || coalesce(t.counterparty, '')) like '%' || upper(r.pattern) || '%') as movements
+         from spend_rules r order by lower(r.pattern)`);
+    res.json({ rules });
+  }));
+
+  // «Lo que contenga X → categoría»: saved and applied to every movement not set by hand.
+  app.post("/api/v2/banking/rules", handler(async (req, res) => {
+    const pattern = String(req.body?.pattern ?? "").trim().slice(0, 60);
+    const cat = (await allCategories()).find((c) => c.code === String(req.body?.category ?? ""));
+    if (pattern.length < 3) throw new HttpError(400, "El texto tiene que tener al menos 3 letras.");
+    if (!cat) throw new HttpError(400, "Categoría desconocida.");
+    await prisma.$executeRawUnsafe(
+      `insert into spend_rules (pattern, category, internal) values ($1, $2, $3)
+       on conflict ("userId", lower(pattern)) do update set category = excluded.category, internal = excluded.internal`, pattern, cat.code, cat.kind === "internal");
+    res.json({ ok: true, reclassified: await classifyAll(false) });
+  }));
+
+  app.delete("/api/v2/banking/rules/:id", handler(async (req, res) => {
+    const n = await prisma.$executeRawUnsafe(`delete from spend_rules where id = $1`, req.params.id);
+    if (!n) throw new HttpError(404, "No existe.");
+    res.json({ ok: true, reclassified: await classifyAll(false) });
+  }));
+
   // Change the category of a movement; with `learn`, also a rule for every movement with that text (now and later).
   app.patch("/api/v2/banking/transactions/:id", handler(async (req, res) => {
     const category = String(req.body?.category ?? "");
-    const cat = CATEGORY.get(category);
+    const cat = (await allCategories()).find((c) => c.code === category);
     if (!cat) throw new HttpError(400, "Categoría desconocida.");
     const internal = cat.kind === "internal";
     const n = await prisma.$executeRawUnsafe(
