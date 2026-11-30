@@ -170,3 +170,17 @@ strong { color: var(--text); font-weight: 600; }
   .section { padding: 64px 0; }
   .hero { padding-top: 48px; }
 }
+
+/* Language button (ES/EN, see js/i18n.js) */
+.lang-btn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; margin-left: 18px; padding: 0;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text);
+  font: 700 13px/1 Inter, system-ui, sans-serif; letter-spacing: 0.04em; cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.lang-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.i18n-wait body { opacity: 0; }
+@media (max-width: 760px) {
+  .lang-btn { margin-left: auto; margin-right: 8px; }
+  .nav__toggle { order: 3; }
+}
