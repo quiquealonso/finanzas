@@ -44,7 +44,14 @@
         <div class="source small">
           @if (gmail(); as g) {
             @if (g.connected) {
-              <span class="up">● Gmail conectado</span> <span class="faint">{{ g.email }} · solo lectura</span>
+              <span class="up">● Gmail conectado</span> <span class="faint">· solo lectura · se busca en todas las cuentas</span>
+              <ul class="accounts">
+                @for (a of g.accounts ?? []; track a.key) {
+                  <li>{{ a.email ?? 'Cuenta sin dirección' }} <button type="button" class="btn link sm" (click)="disconnect(a.key)">Quitar</button></li>
+                }
+              </ul>
+              <button type="button" class="btn link sm" (click)="connect(true)">+ Añadir otra cuenta de Gmail</button>
+              <button type="button" class="btn link sm" (click)="loadGmail()" title="Después de dar permiso en Google">Ya la he añadido</button>
             } @else if (g.configured) {
               <span>Gmail no está conectado: se usarán los correos de ejemplo.</span>
             } @else {
@@ -132,7 +139,6 @@
             <button type="button" class="btn" (click)="connect()">Conectar Gmail</button>
             <button type="button" class="btn link" (click)="loadGmail()" title="Después de dar permiso en Google">Ya lo he conectado</button>
           }
-          @if (gmail()?.connected) { <button type="button" class="btn link" (click)="disconnect()">Desconectar Gmail</button> }
           <button type="button" class="btn primary" (click)="scan()" [disabled]="!picked().length || !setup()">Buscar movimientos</button>
         }
         @case ('review') {

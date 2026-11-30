@@ -5,6 +5,12 @@ Formato: **fecha · decisión** — porqué. (Alternativas descartadas.)
 
 ## 2026-11
 
+- **2026-11-30 · Apuestas desde el banco, sin confirmar** — el usuario no va a apuntar a mano (lo dijo así), y un pago a
+  Winamax o Bet365 es inequívoco. Entra solo en Apuestas; si sobra, se borra y queda descartado. En Gastos, categoría
+  propia «Apuestas» como gasto/ingreso (no como traspaso interno): el mes refleja lo que costó apostar. Desde el día
+  siguiente al último apunte a mano de cada casa, para no duplicar los totales que ya tenía. Alternativas descartadas:
+  proponer y confirmar cada uno (como WeCity) y marcarlo como interno (escondería el gasto real).
+
 - **2026-11-30 · WeCity semiautomático: recargas y amortizaciones del correo, el ticket lo elige el usuario** — WeCity no
   avisa al invertir, y el correo de «informes de seguimiento» es el mismo para todos (54 proyectos, uno del usuario), así
   que no sirve para saber en qué se invirtió. Lo fiable: las recargas (correo y banco) y las amortizaciones, que nombran

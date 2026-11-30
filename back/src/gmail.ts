@@ -9,11 +9,24 @@ import { handler, HttpError } from "./portfolio";
 // Read-only Gmail access (OAuth 2.0, scope gmail.readonly) for the e-mail import.
 // Secrets never live in the project: the OAuth client (downloaded from Google Cloud) and each app user's token are
 // in ~/.finanzas (gmail-client.json, gmail-token-<user>.json). Nothing here can send, change or delete e-mail.
+// Several accounts per app user: the first one is gmail-token-<user>.json (key "main"); each extra one is
+// gmail-token-<user>--<key>.json. Every search looks in all of them. Ids of messages of an extra account carry its key
+// ("<key>~<id>") so getMail/attachment know where to read; the main account keeps plain ids (as the stored ones).
 
 const DIR = path.join(os.homedir(), ".finanzas");
 const CLIENT_FILE = process.env.GMAIL_CLIENT_FILE || path.join(DIR, "gmail-client.json");
 const SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
-const tokenFile = (user: string) => path.join(DIR, `gmail-token-${user}.json`);
+const MAIN = "main";
+const tokenFile = (user: string, key = MAIN) => path.join(DIR, key === MAIN ? `gmail-token-${user}.json` : `gmail-token-${user}--${key}.json`);
+/** Key of an extra account: its address, made safe for a file name. */
+const keyOf = (email: string) => email.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || randomUUID().slice(0, 8);
+
+/** "<key>~<id>" → account and Gmail id; a plain id is the main account. */
+function splitId(id: string): { key: string; id: string } {
+  const i = id.indexOf("~");
+  return i > 0 ? { key: id.slice(0, i), id: id.slice(i + 1) } : { key: MAIN, id };
+}
+const joinId = (key: string, id: string) => (key === MAIN ? id : `${key}~${id}`);
 
 type Client = { client_id: string; client_secret: string; redirect_uris: string[]; auth_uri: string; token_uri: string };
 type Token = { refresh_token: string; access_token?: string; expires_at?: number; email?: string };
@@ -29,21 +42,34 @@ function client(): Client | null {
   }
 }
 
-function readToken(user: string): Token | null {
+function readToken(user: string, key = MAIN): Token | null {
   try {
-    return JSON.parse(fs.readFileSync(tokenFile(user), "utf8"));
+    return JSON.parse(fs.readFileSync(tokenFile(user, key), "utf8"));
   } catch {
     return null;
   }
 }
 
-function saveToken(user: string, token: Token): void {
+function saveToken(user: string, token: Token, key = MAIN): void {
   fs.mkdirSync(DIR, { recursive: true });
-  fs.writeFileSync(tokenFile(user), JSON.stringify(token), { mode: 0o600 });
+  fs.writeFileSync(tokenFile(user, key), JSON.stringify(token), { mode: 0o600 });
+}
+
+/** The accounts connected by a user: main first. */
+function accounts(user: string): string[] {
+  const out: string[] = [];
+  if (readToken(user)) out.push(MAIN);
+  try {
+    const prefix = `gmail-token-${user}--`;
+    for (const f of fs.readdirSync(DIR)) if (f.startsWith(prefix) && f.endsWith(".json")) out.push(f.slice(prefix.length, -5));
+  } catch {
+    /* no folder yet */
+  }
+  return out;
 }
 
 export function gmailConnected(user = currentUser() ?? DEFAULT_USER): boolean {
-  return !!client() && !!readToken(user)?.refresh_token;
+  return !!client() && accounts(user).some((k) => !!readToken(user, k)?.refresh_token);
 }
 
 async function tokenRequest(params: Record<string, string>): Promise<any> {
@@ -59,25 +85,25 @@ async function tokenRequest(params: Record<string, string>): Promise<any> {
   return body;
 }
 
-/** A valid access token for the user (refreshed with the stored refresh token when it expires). */
-async function accessToken(user: string): Promise<string> {
-  const t = readToken(user);
+/** A valid access token for one account (refreshed with the stored refresh token when it expires). */
+async function accessToken(user: string, key = MAIN): Promise<string> {
+  const t = readToken(user, key);
   if (!t?.refresh_token) throw new HttpError(400, "Gmail no está conectado.");
   if (t.access_token && (t.expires_at ?? 0) > Date.now() + 60_000) return t.access_token;
   try {
     const r = await tokenRequest({ grant_type: "refresh_token", refresh_token: t.refresh_token });
-    saveToken(user, { ...t, access_token: r.access_token, expires_at: Date.now() + r.expires_in * 1000 });
+    saveToken(user, { ...t, access_token: r.access_token, expires_at: Date.now() + r.expires_in * 1000 }, key);
     return r.access_token;
   } catch (e) {
     // Revoked or expired (apps in "testing" mode: every 7 days): connect again.
-    fs.rmSync(tokenFile(user), { force: true });
-    throw new HttpError(400, "El permiso de Gmail ha caducado: vuelve a conectar Gmail.");
+    fs.rmSync(tokenFile(user, key), { force: true });
+    throw new HttpError(400, `El permiso de Gmail${t.email ? ` (${t.email})` : ""} ha caducado: vuelve a conectarlo.`);
   }
 }
 
-async function gmail(user: string, url: string): Promise<any> {
+async function gmail(user: string, url: string, key = MAIN): Promise<any> {
   const res = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/${url}`, {
-    headers: { Authorization: `Bearer ${await accessToken(user)}` },
+    headers: { Authorization: `Bearer ${await accessToken(user, key)}` },
     signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) throw new Error(`Gmail ${res.status}`);
@@ -120,28 +146,35 @@ function attachmentsOf(payload: any): Attachment[] {
 
 /** Bytes of an attachment. */
 export async function attachment(messageId: string, attachmentId: string): Promise<Buffer> {
-  const r = await gmail(currentUser() ?? DEFAULT_USER, `messages/${messageId}/attachments/${attachmentId}`);
+  const m = splitId(messageId);
+  const r = await gmail(currentUser() ?? DEFAULT_USER, `messages/${m.id}/attachments/${attachmentId}`, m.key);
   return Buffer.from(String(r.data).replace(/-/g, "+").replace(/_/g, "/"), "base64");
 }
 
-/** E-mails matching a Gmail search (e.g. `from:myinvestor after:2026/01/01`), oldest first. */
-/** Up to `max` e-mails of a search, only headers and Gmail's short snippet (to choose some, without downloading them). */
-export async function listMails(query: string, max = 20): Promise<Array<{ id: string; from: string; date: string; subject: string; snippet: string }>> {
+/** Up to `max` e-mails of a search in every account, newest first; only headers and Gmail's short snippet. */
+export async function listMails(query: string, max = 20): Promise<Array<{ id: string; from: string; date: string; subject: string; snippet: string; account: string | null }>> {
   const user = currentUser() ?? DEFAULT_USER;
-  const r = await gmail(user, `messages?maxResults=${max}&q=${encodeURIComponent(query)}`);
-  const out = [];
-  for (const { id } of r.messages ?? []) {
-    const m = await gmail(user, `messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`);
-    const header = (name: string) => m.payload?.headers?.find((h: any) => h.name.toLowerCase() === name)?.value ?? "";
-    out.push({ id, from: header("from"), subject: header("subject"), date: new Date(Number(m.internalDate)).toISOString().slice(0, 10), snippet: String(m.snippet ?? "") });
+  const out: Array<{ id: string; from: string; date: string; subject: string; snippet: string; account: string | null; at: number }> = [];
+  for (const key of accounts(user)) {
+    const email = readToken(user, key)?.email ?? null;
+    const r = await gmail(user, `messages?maxResults=${max}&q=${encodeURIComponent(query)}`, key);
+    for (const { id } of r.messages ?? []) {
+      const m = await gmail(user, `messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`, key);
+      const header = (name: string) => m.payload?.headers?.find((h: any) => h.name.toLowerCase() === name)?.value ?? "";
+      out.push({
+        id: joinId(key, id), from: header("from"), subject: header("subject"),
+        date: new Date(Number(m.internalDate)).toISOString().slice(0, 10), snippet: String(m.snippet ?? ""), account: email, at: Number(m.internalDate),
+      });
+    }
   }
-  return out;
+  return out.sort((a, b) => b.at - a.at).slice(0, max).map(({ at: _at, ...m }) => m);
 }
 
 /** One e-mail, complete. */
 export async function getMail(id: string): Promise<Mail> {
   const user = currentUser() ?? DEFAULT_USER;
-  const m = await gmail(user, `messages/${encodeURIComponent(id)}?format=full`);
+  const where = splitId(id);
+  const m = await gmail(user, `messages/${encodeURIComponent(where.id)}?format=full`, where.key);
   const header = (name: string) => m.payload?.headers?.find((h: any) => h.name.toLowerCase() === name)?.value ?? "";
   return {
     id, from: header("from"), subject: header("subject"),
@@ -150,21 +183,25 @@ export async function getMail(id: string): Promise<Mail> {
   };
 }
 
+/** E-mails matching a Gmail search (e.g. `from:myinvestor after:2026/01/01`) in every account, oldest first. */
 export async function searchMails(query: string, onProgress?: (n: number) => void): Promise<Mail[]> {
   const user = currentUser() ?? DEFAULT_USER;
-  const ids: string[] = [];
-  let pageToken = "";
-  do {
-    const r = await gmail(user, `messages?maxResults=100&q=${encodeURIComponent(query)}${pageToken ? `&pageToken=${pageToken}` : ""}`);
-    ids.push(...(r.messages ?? []).map((m: any) => m.id));
-    pageToken = r.nextPageToken ?? "";
-  } while (pageToken && ids.length < 1000);
+  const ids: Array<{ key: string; id: string }> = [];
+  for (const key of accounts(user)) {
+    let pageToken = "";
+    let n = 0;
+    do {
+      const r = await gmail(user, `messages?maxResults=100&q=${encodeURIComponent(query)}${pageToken ? `&pageToken=${pageToken}` : ""}`, key);
+      for (const m of r.messages ?? []) { ids.push({ key, id: m.id }); n++; }
+      pageToken = r.nextPageToken ?? "";
+    } while (pageToken && n < 1000);
+  }
   const mails: Mail[] = [];
-  for (const id of ids) {
-    const m = await gmail(user, `messages/${id}?format=full`);
+  for (const { key, id } of ids) {
+    const m = await gmail(user, `messages/${id}?format=full`, key);
     const header = (name: string) => m.payload?.headers?.find((h: any) => h.name.toLowerCase() === name)?.value ?? "";
     mails.push({
-      id, from: header("from"), subject: header("subject"),
+      id: joinId(key, id), from: header("from"), subject: header("subject"),
       date: new Date(Number(m.internalDate)).toISOString().slice(0, 10),
       body: bodyText(m.payload),
       attachments: attachmentsOf(m.payload),
@@ -175,7 +212,7 @@ export async function searchMails(query: string, onProgress?: (n: number) => voi
 }
 
 // One-time states of the consent screen: state -> app user (the callback comes from Google, without our header).
-const pending = new Map<string, { user: string; at: number }>();
+const pending = new Map<string, { user: string; at: number; add: boolean }>();
 
 /** Routes that must work without the user header (Google's redirect): register before the user middleware. */
 export function registerGmailCallback(app: Express): void {
@@ -195,8 +232,13 @@ export function registerGmailCallback(app: Express): void {
       const profile = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/profile", {
         headers: { Authorization: `Bearer ${r.access_token}` },
       }).then((x) => x.json() as any).catch(() => ({}));
-      saveToken(p.user, { refresh_token: r.refresh_token, access_token: r.access_token, expires_at: Date.now() + r.expires_in * 1000, email: profile.emailAddress });
-      page("Gmail conectado", `La app ya puede leer (solo leer) los correos de ${profile.emailAddress ?? "tu cuenta"}.`);
+      const email = String(profile.emailAddress ?? "");
+      const token = { refresh_token: r.refresh_token, access_token: r.access_token, expires_at: Date.now() + r.expires_in * 1000, email };
+      // The same address again replaces its token; "add" with a new address becomes an extra account.
+      const existing = accounts(p.user).find((k) => (readToken(p.user, k)?.email ?? "").toLowerCase() === email.toLowerCase());
+      const key = existing ?? (p.add && accounts(p.user).includes(MAIN) ? keyOf(email) : MAIN);
+      saveToken(p.user, token, key);
+      page("Gmail conectado", `La app ya puede leer (solo leer) los correos de ${email || "tu cuenta"}.`);
     } catch (e: any) {
       page("No se pudo conectar", String(e?.message ?? e));
     }
@@ -206,27 +248,33 @@ export function registerGmailCallback(app: Express): void {
 export function registerGmailRoutes(app: Express): void {
   app.get("/api/v2/gmail/status", handler(async (_req, res) => {
     const user = currentUser() ?? DEFAULT_USER;
-    res.json({ configured: !!client(), connected: gmailConnected(user), email: readToken(user)?.email ?? null });
+    const list = accounts(user).map((key) => ({ key, email: readToken(user, key)?.email ?? null }));
+    res.json({ configured: !!client(), connected: gmailConnected(user), email: list[0]?.email ?? null, accounts: list });
   }));
 
-  // Link to Google's consent screen (read-only), for the current app user.
-  app.post("/api/v2/gmail/connect", handler(async (_req, res) => {
+  // Link to Google's consent screen (read-only), for the current app user. add: another account besides the first.
+  app.post("/api/v2/gmail/connect", handler(async (req, res) => {
     const c = client();
     if (!c) throw new HttpError(400, "Falta el fichero del cliente de Google (gmail-client.json).");
     const user = currentUser() ?? DEFAULT_USER;
     if (!(USERS as readonly string[]).includes(user)) throw new HttpError(400, "Usuario no valido.");
     const state = randomUUID();
-    pending.set(state, { user, at: Date.now() });
+    const add = !!req.body?.add;
+    pending.set(state, { user, at: Date.now(), add });
     const url = new URL(c.auth_uri);
     url.search = new URLSearchParams({
       client_id: c.client_id, redirect_uri: c.redirect_uris[0], response_type: "code", scope: SCOPE,
-      access_type: "offline", prompt: "consent", state,
+      // select_account: with "add", Google lets you pick the other address instead of reusing the open session.
+      access_type: "offline", prompt: add ? "consent select_account" : "consent", state,
     }).toString();
     res.json({ url: url.toString() });
   }));
 
-  app.post("/api/v2/gmail/disconnect", handler(async (_req, res) => {
-    fs.rmSync(tokenFile(currentUser() ?? DEFAULT_USER), { force: true });
+  app.post("/api/v2/gmail/disconnect", handler(async (req, res) => {
+    const user = currentUser() ?? DEFAULT_USER;
+    const key = String(req.body?.key ?? MAIN);
+    if (!accounts(user).includes(key)) throw new HttpError(404, "Esa cuenta no está conectada.");
+    fs.rmSync(tokenFile(user, key), { force: true });
     res.json({ ok: true });
   }));
 }

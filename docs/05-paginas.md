@@ -67,6 +67,8 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
 - Límite: "Pendiente de reinvertir" no se filtra.
 
 ## Gastos · `features/spending` · nueva 2026-11-25
+- **Categoría «Apuestas»** (2026-11-30): pagos y cobros de casas de apuestas (también por PayPal). Lo ingresado cuenta
+  como gasto y lo retirado como ingreso: el ahorro del mes refleja lo que costó apostar.
 - **Para qué**: como Fintonic. Cuentas del día a día (BBVA, Trade Republic) leídas con **Open Banking** (PSD2, solo
   lectura) a través de Enable Banking: efectivo disponible, ingresos, gastos, ahorro y en qué se va el dinero.
 - **Conectar**: «+ Conectar banco» → web/app del banco (allí se da el permiso, ~180 días; la app no ve la contraseña ni
@@ -171,6 +173,9 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
   meses pendientes de registrar. "+ Nueva aportación" las despliega.
 - Confirmaciones (confirmar todas, descartar improbables, no se ejecutó, borrar…) en diálogo propio.
 - **Importar del correo** (Gmail, solo lectura), diálogo en 3 pasos (`mail-import-dialog.component.*`):
+  - **Varias cuentas de Gmail** (2026-11-30): «+ Añadir otra cuenta de Gmail» abre Google para elegir otra dirección;
+    cada búsqueda (importación, WeCity, plantillas) mira en todas. «Quitar» desconecta una. La app de Google está en
+    modo prueba: la dirección nueva tiene que estar en «Usuarios de prueba» de la pantalla de consentimiento.
   1. Aviso de **en qué usuario** se importa (Usuario 1 en amarillo: datos reales). "¿De dónde quieres importar
      movimientos?": casillas con los bancos del usuario (los que tienen plantilla llevan la etiqueta), y "Desde"
      (por defecto, la fecha del último correo importado; recuerda también los bancos elegidos).
@@ -306,5 +311,10 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
 ## Fórmula mágica · `features/magic-formula` · oculta a Usuario 2
 - Ranking de Greenblatt (ROC + rentabilidad por beneficios), semanal (jueves). Script `back/scripts/magic-formula.js`.
 
-## Apuestas · `features/betting` · oculta a Usuario 2
+## Apuestas · `features/betting` · solo para el dueño · act. 2026-11-30
 - Casas de apuestas por año: depósitos, retiradas, neto.
+- **Automático desde el banco** (`back/src/betting-auto.ts`): cada movimiento de Gastos a o desde una casa (Winamax,
+  Bet365, Betfair, Sportium… también por PayPal, «PAYPAL *WINAMAX») entra solo como depósito o retirada de esa casa,
+  una vez (`betting_transactions."sourceId"`). Solo desde el día siguiente al último movimiento escrito a mano en esa
+  casa. Se hace tras cada lectura del banco y al abrir la página. Borrar uno que vino del banco lo descarta para siempre
+  (`betting_ignored`).

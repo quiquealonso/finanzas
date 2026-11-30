@@ -48,8 +48,11 @@ Al pedir un cambio: "mira el backlog, punto X". Al terminarlo se mueve a **Hecho
 
 - [ ] (Inmobiliario) WeCity: confirmar con un cobro real si las amortizaciones llegan con retención del 19 % y, si es así, restarla sola; pagos de solo intereses (sin capital). Prioridad: media
 
+- [ ] (Movimientos) Neverless desde el correo (están en la segunda cuenta de Gmail del usuario: conectarla y ver el formato). Winamax por correo si paga por métodos que no salen en el banco. Prioridad: media
+
 ## Hecho
 
+- [x] 2026-11-30 · (Apuestas, Gastos) Categoría «Apuestas» y depósitos/retiradas de las casas desde el banco, solos. Varias cuentas de Gmail.
 - [x] 2026-11-30 · (Inmobiliario) WeCity: saldo del wallet, recargas (correo y banco) y amortizaciones del correo listas para apuntar; proyectos abiertos para rellenar un ticket nuevo.
 - [x] 2026-11-28 · (Web) Página de presentación del proyecto en la raíz de GitHub Pages; la demo pasa a `/finanzas/demo/`. Paso de Fiscalidad en el tutorial.
 - [x] 2026-11-28 · (Fiscalidad) Página nueva: estimación del IRPF del ahorro por año (ventas FIFO por valor, traspasos, permutas, regla de los dos meses, compensación 4 años, tramos 2025+).

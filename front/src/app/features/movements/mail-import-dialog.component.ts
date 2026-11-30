@@ -50,7 +50,7 @@ export class MailImportDialogComponent implements OnInit, OnDestroy {
   protected readonly setup = signal<Setup | null>(null);
   /** Bank whose template is being created (template-wizard.component.ts). */
   protected readonly creatingFor = signal<{ id: string; name: string } | null>(null);
-  protected readonly gmail = signal<{ configured: boolean; connected: boolean; email: string | null } | null>(null);
+  protected readonly gmail = signal<{ configured: boolean; connected: boolean; email: string | null; accounts?: Array<{ key: string; email: string | null }> } | null>(null);
   protected readonly picked = signal<string[]>([]);
   protected since = '';
 
@@ -92,7 +92,7 @@ export class MailImportDialogComponent implements OnInit, OnDestroy {
 
   protected async loadGmail(): Promise<void> {
     try {
-      this.gmail.set(await firstValueFrom(this.http.get<{ configured: boolean; connected: boolean; email: string | null }>(GMAIL + '/status')));
+      this.gmail.set(await firstValueFrom(this.http.get<{ configured: boolean; connected: boolean; email: string | null; accounts?: Array<{ key: string; email: string | null }> }>(GMAIL + '/status')));
     } catch {
       this.gmail.set({ configured: false, connected: false, email: null });
     }
@@ -110,10 +110,10 @@ export class MailImportDialogComponent implements OnInit, OnDestroy {
   }
 
   /** Google's consent screen in a new tab; back here, "Ya lo he conectado" reloads the status. */
-  protected async connect(): Promise<void> {
+  protected async connect(add = false): Promise<void> {
     const tab = window.open('', '_blank');
     try {
-      const { url } = await firstValueFrom(this.http.post<{ url: string }>(GMAIL + '/connect', {}));
+      const { url } = await firstValueFrom(this.http.post<{ url: string }>(GMAIL + '/connect', { add }));
       if (tab) tab.location.href = url;
       else location.href = url;
     } catch (error) {
@@ -122,8 +122,8 @@ export class MailImportDialogComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected async disconnect(): Promise<void> {
-    await firstValueFrom(this.http.post(GMAIL + '/disconnect', {}));
+  protected async disconnect(key = 'main'): Promise<void> {
+    await firstValueFrom(this.http.post(GMAIL + '/disconnect', { key }));
     await this.loadGmail();
   }
 

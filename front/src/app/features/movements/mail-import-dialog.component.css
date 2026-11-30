@@ -60,3 +60,5 @@
 .dialog-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .make { margin-left: auto; padding: 0 6px; height: 22px; font-size: 12px; color: #a855f7; font-weight: 600; }
+
+.accounts { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }

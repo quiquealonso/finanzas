@@ -28,6 +28,7 @@ import { registerStatementRoutes } from "./bank-statements";
 import { registerBankInvestmentRoutes } from "./bank-investments";
 import { registerTaxRoutes } from "./tax";
 import { registerWecityRoutes } from "./wecity";
+import { registerBettingAutoRoutes } from "./betting-auto";
 
 dotenv.config();
 
@@ -83,6 +84,7 @@ registerStatementRoutes(app);
 registerBankInvestmentRoutes(app);
 registerTaxRoutes(app);
 registerWecityRoutes(app);
+registerBettingAutoRoutes(app);
 
 type ApiAssetType = "liquido" | "fondo" | "accion" | "etf" | "cripto" | "inmobiliario";
 type ApiMarketProvider = 'stooq' | 'alphavantage' | 'yahoo';
@@ -1498,6 +1500,9 @@ app.delete(
     const id = String(req.params.id ?? '');
 
     try {
+      // One that came from the bank is remembered as discarded, so the next bank read does not bring it back.
+      const [row] = await prisma.$queryRawUnsafe<Array<{ sourceId: string | null }>>(`select "sourceId" from betting_transactions where id = $1`, id);
+      if (row?.sourceId) await prisma.$executeRawUnsafe(`insert into betting_ignored ("sourceId") values ($1) on conflict do nothing`, row.sourceId);
       await prisma.bettingTransaction.delete({ where: { id } });
       res.json(await getBettingDashboardData(year));
     } catch {

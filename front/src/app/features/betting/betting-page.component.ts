@@ -1,5 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { API_ORIGIN } from '../../core/api-origin';
 import { PortfolioStore } from '../../core/portfolio.store';
 import { FinanceApiService } from '../../finance-api.service';
 import { BettingDashboardData, BettingTransactionType } from '../../models/finance.models';
@@ -16,7 +18,7 @@ import { ConfirmService } from '../../shared/confirm-dialog.component';
       <div class="page-head">
         <div>
           <h1>Apuestas</h1>
-          <p>Lo que metes y sacas de cada casa de apuestas. Beneficio = retirado menos ingresado.</p>
+          <p>Lo que metes y sacas de cada casa de apuestas. Beneficio = retirado menos ingresado. Los movimientos del banco entran solos.</p>
         </div>
       </div>
       <app-betting-panel
@@ -36,6 +38,7 @@ export class BettingPageComponent implements OnInit {
   private readonly confirmDialog = inject(ConfirmService);
   private readonly api = inject(FinanceApiService);
   private readonly store = inject(PortfolioStore);
+  private readonly http = inject(HttpClient);
 
   protected readonly year = signal(new Date().getFullYear());
   protected readonly dashboard = signal<BettingDashboardData>(this.empty());
@@ -82,8 +85,15 @@ export class BettingPageComponent implements OnInit {
     await this.run(async () => this.dashboard.set(await firstValueFrom(this.api.deleteBettingTransaction(id, this.year()))), 'Movimiento eliminado');
   }
 
+  private synced = false;
   private async load(): Promise<void> {
     try {
+      // Once per visit: deposits and withdrawals read from the bank go in by themselves (back/src/betting-auto.ts).
+      if (!this.synced) {
+        this.synced = true;
+        const r = await firstValueFrom(this.http.post<{ added: number }>(`${API_ORIGIN}/api/v2/betting/sync`, {})).catch(() => ({ added: 0 }));
+        if (r.added) this.store.toast('ok', `${r.added} movimientos nuevos del banco`);
+      }
       this.dashboard.set(await firstValueFrom(this.api.getBettingDashboard(this.year())));
     } catch (error) {
       this.dashboard.set(this.empty());

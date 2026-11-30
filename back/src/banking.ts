@@ -6,6 +6,7 @@ import { createHash, randomUUID } from "crypto";
 import jwt from "jsonwebtoken";
 import { currentUser, DEFAULT_USER, prisma, withUser } from "./prisma";
 import { handler, HttpError } from "./portfolio";
+import { BETTING_HOUSES, syncBettingFromBank } from "./betting-auto";
 
 /**
  * Day-to-day banking with Open Banking (page Gastos). PSD2 obliges every EU bank to let a licensed "account
@@ -76,12 +77,16 @@ export const CATEGORIES: Category[] = [
   { code: "bizum_in", name: "Bizum y transferencias recibidas", kind: "income", color: "#2dd4bf" },
   { code: "otros_ingresos", name: "Otros ingresos", kind: "income", color: "#84cc16" },
   { code: "inversion", name: "Inversión y traspasos", kind: "internal", color: "#8b5cf6" },
+  // Betting houses: deposits count as spending and withdrawals as income (the month shows what betting cost).
+  { code: "apuestas", name: "Apuestas", kind: "expense", color: "#e11d48" },
 ];
 const CATEGORY = new Map(CATEGORIES.map((c) => [c.code, c]));
 
 /** Built-in rules (merchant names common in Spain). Checked after the user's own rules. */
 const BUILTIN: Array<[RegExp, string, ("out" | "in")?]> = [
   [/N[OÓ]MINA|SALARIO|PAYROLL/, "nomina", "in"],
+  // Betting houses (also through PayPal): both ways, before anything else (betting-auto.ts → BETTING_HOUSES).
+  [new RegExp(BETTING_HOUSES.map(([re]) => re.source).join("|"), "i"), "apuestas"],
   [/INTERES|INTEREST|DIVIDEND|REMUNERACI[OÓ]N/, "otros_ingresos", "in"],
   [/MYINVESTOR|TRADE ?REPUBLIC|BINANCE|MINTOS|URBANITAE|WECITY|LEMON ?WAY|INDEXA|COINBASE|KRAKEN|NEVERLESS|SAVINGS PLAN|SAVEBACK|ROUND ?UP|BUY TRADE|SELL TRADE|TRASPASO/, "inversion"],
   [/BIZUM/, "bizum"],
@@ -218,6 +223,8 @@ async function syncLinks(linkIds?: string[], first = false): Promise<{ added: nu
     }
   }
   await classifyAll(false); // rules get better over time: redo every automatic one (never the ones set by hand)
+  // Deposits and withdrawals of betting houses go to Apuestas by themselves (betting-auto.ts).
+  await syncBettingFromBank().catch((e) => console.error("[apuestas] desde el banco:", (e as Error).message));
   return { added, accounts, errors };
 }
 const rank = (type: string) => { const i = BALANCE_ORDER.indexOf(type); return i < 0 ? 99 : i; };

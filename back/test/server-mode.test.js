@@ -57,3 +57,13 @@ test("token del usuario demo o con id inventado: 401", async () => {
     assert.equal(status, 401, sub);
   }
 });
+
+test("casas de apuestas: el texto del banco dice qué casa es (también por PayPal)", () => {
+  const { bettingHouseOf } = require("../dist/betting-auto");
+  assert.equal(bettingHouseOf("WINAMAX SPAIN   4281003"), "Winamax");
+  assert.equal(bettingHouseOf("PAYPAL *WINAMAX"), "Winamax");
+  assert.equal(bettingHouseOf("PAYPAL *BETFAIRINTE BETFA"), "Betfair");
+  assert.equal(bettingHouseOf("BET365"), "Bet365");
+  assert.equal(bettingHouseOf("MERCADONA VALENCIA"), null);
+  assert.equal(bettingHouseOf("Bizum a 888 amigos"), null);
+});
