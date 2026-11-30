@@ -48,7 +48,7 @@ Al pedir un cambio: "mira el backlog, punto X". Al terminarlo se mueve a **Hecho
 
 - [ ] (Inmobiliario) WeCity: confirmar con un cobro real si las amortizaciones llegan con retención del 19 % y, si es así, restarla sola; pagos de solo intereses (sin capital). Prioridad: media
 
-- [ ] (Movimientos) Neverless desde el correo (están en la segunda cuenta de Gmail del usuario: conectarla y ver el formato). Winamax por correo si paga por métodos que no salen en el banco. Prioridad: media
+- [ ] (Movimientos) Neverless desde el correo: depósitos en euros («Se ha añadido dinero») y envíos de cripto a Metamask («Tu transferencia se ha completado»). Sin API pública; las compras dentro de Neverless no llegan por correo. Prioridad: media
 
 ## Hecho
 

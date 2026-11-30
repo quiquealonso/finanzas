@@ -318,3 +318,7 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
   una vez (`betting_transactions."sourceId"`). Solo desde el día siguiente al último movimiento escrito a mano en esa
   casa. Se hace tras cada lectura del banco y al abrir la página. Borrar uno que vino del banco lo descarta para siempre
   (`betting_ignored`).
+- **Winamax también desde el correo** (las dos cuentas de Gmail): «Confirmación de depósito», «Depósito confirmado»
+  (con método: Google Pay…), «Retirada instantánea validada» y «Retirada en proceso de validación». El mismo dinero en
+  el banco y en el correo (misma casa, tipo e importe, ±3 días) entra una vez (`betting_ignored."pairedWith"`). Una
+  retirada en proceso que luego se cancele habría que borrarla a mano.

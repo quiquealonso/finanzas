@@ -101,13 +101,24 @@ async function accessToken(user: string, key = MAIN): Promise<string> {
   }
 }
 
+const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+
 async function gmail(user: string, url: string, key = MAIN): Promise<any> {
-  const res = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/${url}`, {
-    headers: { Authorization: `Bearer ${await accessToken(user, key)}` },
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!res.ok) throw new Error(`Gmail ${res.status}`);
-  return res.json();
+  // Gmail limits how fast one account is read (rateLimitExceeded / 429): wait and try again (1, 2, 4, 8, 16 s).
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/${url}`, {
+      headers: { Authorization: `Bearer ${await accessToken(user, key)}` },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (res.ok) return res.json();
+    const reason = await res.json().then((b: any) => b?.error?.errors?.[0]?.reason ?? b?.error?.status ?? "").catch(() => "");
+    const limited = res.status === 429 || (res.status === 403 && /rateLimit|userRateLimit|quota/i.test(reason));
+    if (limited && attempt < 5) {
+      await wait(1000 * 2 ** attempt);
+      continue;
+    }
+    throw new Error(`Gmail ${res.status}${reason ? ` (${reason})` : ""}`);
+  }
 }
 
 /** Plain text of an HTML e-mail body: cells and rows become spaces and line breaks. */

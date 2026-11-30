@@ -67,3 +67,13 @@ test("casas de apuestas: el texto del banco dice qué casa es (también por PayP
   assert.equal(bettingHouseOf("MERCADONA VALENCIA"), null);
   assert.equal(bettingHouseOf("Bizum a 888 amigos"), null);
 });
+
+test("correos de Winamax: depósitos y retiradas con fecha e importe", () => {
+  const { parseWinamaxMail } = require("../dist/betting-auto");
+  assert.deepEqual(parseWinamaxMail("Confirmación de depósito", "Has realizado un depósito.\nFecha: 2026-10-12 18:22:11\nImporte: 20,00 €"),
+    { type: "DEPOSIT", day: "2026-10-12", amount: 20, method: null });
+  assert.deepEqual(parseWinamaxMail("Depósito confirmado ✅", "Fecha: 05/11/2026 10:00:00\nImporte: 1.050,50 €\nMétodo de depósito: Google Pay\n"),
+    { type: "DEPOSIT", day: "2026-11-05", amount: 1050.5, method: "Google Pay" });
+  assert.equal(parseWinamaxMail("Retirada instantánea validada", "  Fecha: 2026-11-20 09:00:00\n  Importe: 150,00 €").type, "WITHDRAWAL");
+  assert.equal(parseWinamaxMail("Sube la temperatura en las mesas", "Fecha: 2026-11-20\nImporte: 5,00 €"), null);
+});

@@ -16,3 +16,5 @@ drop policy if exists app_user_rows on public.betting_ignored;
 create policy app_user_rows on public.betting_ignored for all to finanzas_app
   using ("userId" = public.app_user()) with check ("userId" = public.app_user());
 grant select, insert, update, delete on public.betting_ignored to finanzas_app;
+-- The same money seen in the bank and in an e-mail: the second one points to the movement it is (no double count).
+alter table public.betting_ignored add column if not exists "pairedWith" text;
