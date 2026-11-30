@@ -41,6 +41,7 @@ const PALETTE = ['#0ea5e9', '#f97316', '#a855f7', '#16a34a', '#ef4444', '#eab308
             <input type="text" name="pattern" [(ngModel)]="pattern" placeholder="p. ej. GIMNASIO SOL" />
             <span class="small">→</span>
             <select name="ruleCat" [(ngModel)]="ruleCat">
+              <option value="" disabled>Elige la categoría</option>
               @for (g of groups(); track g.kind) {
                 <optgroup [label]="g.label">@for (c of g.list; track c.code) { <option [value]="c.code">{{ c.name }}</option> }</optgroup>
               }
@@ -102,6 +103,7 @@ const PALETTE = ['#0ea5e9', '#f97316', '#a855f7', '#16a34a', '#ef4444', '#eab308
     .tabs button.on { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
     .add { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px; border: 1px dashed var(--border); border-radius: 10px; }
     .add input[type='text'] { flex: 1; min-width: 160px; height: 32px; }
+    @media (max-width: 720px) { .add select { width: 100%; } .add input[type='text'] { min-width: 0; } }
     .add select { width: auto; height: 32px; }
     .add input[type='color'] { width: 36px; height: 32px; padding: 2px; }
     h3 { margin: 6px 0 0; font-weight: 600; }

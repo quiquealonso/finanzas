@@ -85,7 +85,8 @@ export class ValuationsPageComponent implements OnDestroy {
   protected readonly complete = signal(false);
   protected readonly sortKey = signal<'score' | MetricKey | 'marketCapUsd'>('score');
   protected readonly sortDesc = signal(true);
-  protected readonly view = signal<ListView>('table');
+  // Phone: cards (a wide table needs side scrolling).
+  protected readonly view = signal<ListView>(matchMedia('(max-width: 720px)').matches ? 'cards' : 'table');
   protected readonly showMetrics = signal(false);
 
   /** Thesis editor of the open company. */

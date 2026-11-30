@@ -59,28 +59,30 @@ nav {
 }
 .toast.error { background: var(--down); color: #fff; }
 
+.topbar, .side-backdrop { display: none; }
+
+/* Phone and narrow windows: top bar + sliding sidebar (the full one, with groups and labels). */
 @media (max-width: 860px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
-  .side {
-    position: sticky;
-    height: auto;
-    flex-direction: row;
-    align-items: center;
-    padding: 8px 12px;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-    z-index: 10;
-    overflow-x: auto;
+  .shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .topbar {
+    display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 30;
+    padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border);
   }
-  .brand, .side-foot { display: none; }
-  nav { flex-direction: row; overflow: visible; }
-  .nav-group { flex-direction: row; }
-  .nav-group + .nav-group { margin-top: 0; }
-  .nav-label { display: none; }
-  .nav-item span { display: none; }
-  .nav-item.on span { display: inline; }
-  .new { margin: 0 0 0 auto; }
-  .main { padding: 16px 16px 40px; }
+  .brand-top { font-weight: 600; flex: 1; }
+  .top-total { font-weight: 600; font-size: 13px; color: var(--text-2); }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; }
+  .icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .topbar .btn.sm { width: 36px; height: 36px; font-size: 20px; padding: 0; }
+  .side {
+    position: fixed; left: 0; top: 0; z-index: 45; width: min(280px, 84vw); height: 100vh; height: 100dvh;
+    transform: translateX(-102%); transition: transform 0.2s ease; box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+  }
+  .side.open { transform: none; }
+  .side-backdrop { display: block; position: fixed; inset: 0; z-index: 44; background: rgba(10, 10, 10, 0.4); }
+  .nav-item { padding: 10px; }
+  .main { padding: 14px 12px 40px; }
+  .toasts { left: 12px; right: 12px; bottom: 12px; }
+  .toast { max-width: none; }
 }
 
 /* Current user, at the bottom of the sidebar */

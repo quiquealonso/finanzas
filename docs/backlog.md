@@ -51,6 +51,8 @@ Al pedir un cambio: "mira el backlog, punto X". Al terminarlo se mueve a **Hecho
 
 ## Hecho
 
+- [x] 2026-11-30 · (Todas) Web adaptada al móvil para la defensa: menú como cajón, una columna, tablas con desplazamiento.
+- [x] 2026-11-30 · (Movimientos) «Dinero nuevo» y «Permutas» junto a «Invertido», con la misma cifra que el Resumen.
 - [x] 2026-11-30 · (Gastos) Categorías propias y reglas editables, vista por categoría y año, formato de los Bizum.
 - [x] 2026-11-30 · (Movimientos, Gastos) Conectar Gmail y bancos en ventana emergente que se cierra sola; el resultado sale en un diálogo de la app.
 - [x] 2026-11-30 · (Movimientos, Activos, Apuestas) Neverless desde el correo y el banco; compraventas detectadas en las wallets; pagar con el saldo de la plataforma; Apuestas enlazadas con Gastos.

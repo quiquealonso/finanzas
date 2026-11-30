@@ -48,10 +48,13 @@ export class App implements OnInit {
   /** User of this session (null = entry screen). */
   protected readonly user = sessionUser();
   protected readonly userName = signal(sessionName());
+  /** Phone: sidebar open over the page (closes on every navigation). */
+  protected readonly menu = signal(false);
 
   constructor() {
     // Remember the last page, so "/" opens it next time.
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e) => {
+      this.menu.set(false);
       const path = (e as NavigationEnd).urlAfterRedirects.split(/[?#]/)[0].replace(/^\//, '');
       if (!PAGES.some((p) => p.path === path)) return;
       try {

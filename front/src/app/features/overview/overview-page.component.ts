@@ -163,7 +163,8 @@ export class OverviewPageComponent {
       if (value < this.customFrom()) this.customFromSet.set(value);
     }
   }
-  protected readonly monthView = signal<ListView>('table');
+  // Phone: cards (a wide table needs side scrolling).
+  protected readonly monthView = signal<ListView>(matchMedia('(max-width: 720px)').matches ? 'cards' : 'table');
   protected readonly syncing = signal(false);
   protected readonly intraday = signal<IntradayData | null>(null);
 

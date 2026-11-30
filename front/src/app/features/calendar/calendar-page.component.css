@@ -60,6 +60,10 @@
   .legend { margin-left: 0; }
   .movers li { grid-template-columns: 10px 1fr 90px; }
   .movers li .faint.small.num { display: none; }
+  /* Phone: the day keeps only the euros (the % is in the detail when you tap it). */
+  .cell .p { display: none; }
+  .vals { align-self: center; }
+  .v { font-size: 10px; }
 }
 
 /* Weekly total at the end of each row */

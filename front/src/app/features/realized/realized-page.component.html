@@ -40,6 +40,7 @@
   @if (!year() && (data()?.byYear?.length ?? 0) > 1) {
     <section class="card flush">
       <div class="card-head pad"><h2>Por año fiscal</h2></div>
+      <div class="table-wrap">
       <table>
         <thead><tr><th>Año</th><th class="r">Ventas</th><th class="r">Ganancias</th><th class="r">Pérdidas</th><th class="r">Neto (a declarar)</th></tr></thead>
         <tbody>
@@ -54,6 +55,7 @@
           }
         </tbody>
       </table>
+      </div>
     </section>
   }
 

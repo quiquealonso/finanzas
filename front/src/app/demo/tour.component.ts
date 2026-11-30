@@ -105,6 +105,7 @@ export class TourComponent implements OnInit, OnDestroy {
   private readonly waiting = signal(false);
   private timer: ReturnType<typeof setInterval> | null = null;
   private scrolledFor = -1;
+  private drawerFor = -1;
 
   protected readonly mode = computed<'spot' | 'center' | 'pill'>(() => {
     if (this.dialogOpen() || this.waiting()) return 'pill';
@@ -153,6 +154,13 @@ export class TourComponent implements OnInit, OnDestroy {
       return;
     }
     const el = step.target ? (document.querySelector(`[data-tour="${step.target}"]`) as HTMLElement | null) : null;
+    // Phone: the sidebar is a drawer (app.html). Once per step: open it for its steps, close it for the others.
+    if (this.drawerFor !== this.tour.index() && (el || !step.target) && window.matchMedia('(max-width: 860px)').matches) {
+      this.drawerFor = this.tour.index();
+      const inSide = !!el?.closest('.side');
+      const menu = document.querySelector<HTMLElement>(`.topbar .icon-btn[aria-expanded="${!inSide}"]`);
+      menu?.click();
+    }
     this.waiting.set(!!step.waitFor && !el);
     if (!el) {
       this.rect.set(null);

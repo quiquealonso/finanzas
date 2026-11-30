@@ -93,3 +93,17 @@ table.matrix td.strong { font-weight: 600; }
 table.matrix tfoot td { font-weight: 600; border-top: 2px solid var(--border); border-bottom: 0; }
 .cat-link { border: 0; background: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; }
 .cat-link:hover { color: var(--accent-text); }
+
+/* Phone */
+@media (max-width: 720px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpi { padding: 12px; min-width: 0; }
+  .kpi strong { font-size: 19px; overflow-wrap: anywhere; }
+  .links { grid-template-columns: minmax(0, 1fr); }
+  .acc { flex-wrap: wrap; }
+  .filters, .filters input[type="search"], .filters select { width: 100%; }
+  .desc { max-width: 62vw; }
+  select.cat-sel { width: 150px; }
+  .head-actions { flex-wrap: wrap; }
+  .bars { height: 140px; gap: 3px; }
+}

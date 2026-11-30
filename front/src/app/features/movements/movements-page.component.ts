@@ -124,6 +124,22 @@ export class MovementsPageComponent {
       .sort((a, b) => b.date.localeCompare(a.date));
   });
 
+  /**
+   * New money per month (YYYY-MM), the same figure as «Dinero metido» in Resumen: value change not explained by the
+   * gain, without opening balances (docs/04-calculos.md). Buys paid with the money of sales or a platform balance
+   * («Pendiente de reinvertir», Neverless…) are swaps, not new money.
+   */
+  protected readonly newMoney = computed(() => {
+    const pts = (this.store.overview()?.series ?? []) as Array<{ date: string; value: number; result: number; opening?: number }>;
+    const out = new Map<string, number>();
+    for (let i = 1; i < pts.length; i++) {
+      const flow = pts[i].value - pts[i - 1].value - (pts[i].result - pts[i - 1].result) - (pts[i].opening ?? 0);
+      const m = pts[i].date.slice(0, 7);
+      out.set(m, (out.get(m) ?? 0) + flow);
+    }
+    return out;
+  });
+
   /** History cards: the movements of each month, with what was invested and the result of the sales. */
   protected readonly byMonth = computed(() => {
     const months = new Map<string, MovementGroup[]>();
@@ -135,9 +151,17 @@ export class MovementsPageComponent {
       month,
       groups,
       invested: groups.filter((g) => g.kind === 'buy' || g.kind === 'recurring').reduce((s, g) => s + g.amountEur, 0),
+      ...this.split(month, groups.filter((g) => g.kind === 'buy' || g.kind === 'recurring').reduce((s, g) => s + g.amountEur, 0)),
       realized: groups.reduce((s, g) => s + (g.realizedPnlEur ?? 0), 0)
     }));
   });
+
+  /** What was bought splits into new money (from outside) and swaps (paid with sales or a platform balance). */
+  private split(month: string, invested: number): { fresh: number | null; swaps: number } {
+    const fresh = this.newMoney().get(month);
+    if (fresh === undefined || this.search() || this.kindFilter()) return { fresh: null, swaps: 0 };
+    return { fresh, swaps: Math.max(0, invested - Math.max(0, fresh)) };
+  }
 
   /** Asset type of the main leg, for the colour dot. */
   protected typeOf(g: MovementGroup): string {
@@ -151,7 +175,7 @@ export class MovementsPageComponent {
       if (!g.date.startsWith(month)) continue;
       if (g.kind === 'buy' || g.kind === 'recurring') invested += g.amountEur;
     }
-    return { month, invested };
+    return { month, invested, ...this.split(month, invested) };
   });
 
   protected async load(): Promise<void> {

@@ -2,7 +2,13 @@
   <div class="page-head">
     <div>
       <h1>Movimientos</h1>
-      <p>Invertido este mes: <strong class="num">{{ fmt.formatMoney(monthTotals().invested) }}</strong></p>
+      <p>
+        Invertido este mes: <strong class="num">{{ fmt.formatMoney(monthTotals().invested) }}</strong>
+        @if (monthTotals().fresh !== null) {
+          <span class="faint"> · dinero nuevo <span class="num">{{ fmt.formatSignedMoney(monthTotals().fresh!) }}</span>
+            @if (monthTotals().swaps >= 1) { · permutas <span class="num">{{ fmt.formatMoney(monthTotals().swaps) }}</span> }</span>
+        }
+      </p>
     </div>
     <div class="row">
       <button data-tour="mov-import" class="btn" type="button" (click)="importing.set(true)" title="Lee los correos de confirmación de tus brókers y apunta las operaciones nuevas">Importar del correo</button>
@@ -150,6 +156,12 @@
           <strong>{{ fmt.formatMonth(m.month) }}</strong>
           <span class="faint small">{{ m.groups.length }} {{ m.groups.length === 1 ? 'movimiento' : 'movimientos' }}</span>
           @if (m.invested) { <span class="num small">Invertido {{ fmt.formatMoney(m.invested) }}</span> }
+          @if (m.fresh !== null && (m.invested || m.fresh >= 1 || m.fresh <= -1)) {
+            <span class="num small" title="Dinero que entró de fuera este mes (como «Dinero metido» en Resumen)">Dinero nuevo {{ fmt.formatSignedMoney(m.fresh) }}</span>
+          }
+          @if (m.swaps >= 1) {
+            <span class="num small faint" title="Compras pagadas con el dinero de ventas o con el saldo de una plataforma: no es dinero nuevo">Permutas {{ fmt.formatMoney(m.swaps) }}</span>
+          }
           @if (m.realized) { <span class="num small" [class]="fmt.signClass(m.realized)">Ventas {{ fmt.formatSignedMoney(m.realized) }}</span> }
         </div>
         <ul class="tiles pad-tiles">

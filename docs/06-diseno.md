@@ -38,8 +38,13 @@ segmentados), `.tiles`/`.tile` (tarjetas), `.table-wrap`, `.notice`, `.dialog-ba
 
 ## Reglas acordadas con el usuario
 
-- **Móvil en pausa** (decidido 2026-11-25): no se adapta nada a móvil, ni la web (diseño para pantallas pequeñas) ni la
-  app `mobile/`. Lo que ya existe se queda como está, sin mantenerlo.
+- **Móvil en pausa** (decidido 2026-11-25): la app `mobile/` no se toca.
+- **Web en el móvil** (2026-11-30, para la defensa): ≤ 860 px, barra de arriba (menú ☰, patrimonio y «+») y el menú
+  lateral entero como cajón que se cierra al navegar (`app.html`, `app.css`); el tutorial lo abre en sus pasos. ≤ 720 px
+  (`styles.css`): una columna, segmentos con desplazamiento, tablas dentro de `.table-wrap`, inputs de 16 px (iOS no
+  hace zoom), diálogos casi a pantalla completa. Gastos con KPIs de 2 en 2; Calendario solo con euros en cada día;
+  Valoraciones y «Rentabilidad por mes» del Resumen empiezan en tarjetas. Comprobado en 390 px: ninguna página más
+  ancha que la pantalla.
 - **Tarjetas o tabla** en todas las listas, con el selector `app-view-toggle` junto a "Ordenar por".
 - **6 tarjetas por fila** en pantalla normal (menos al estrechar). Tarjetas de activos sin cambio del día.
 - **Filtros** como desplegables con selección múltiple, no como chips (decidido 2026-11-23).

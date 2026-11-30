@@ -252,6 +252,25 @@ tr.group:hover td { background: var(--surface-2); }
 @media (max-width: 720px) {
   .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
   .card { padding: 14px; }
+  /* Phone (2026-11-30, for the project defence): one column, nothing wider than the screen. */
+  h1 { font-size: 20px; }
+  .page { gap: 12px; }
+  .page-head { align-items: flex-start; }
+  .page-head > * { max-width: 100%; }
+  .card-head { flex-wrap: wrap; }
+  .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; }
+  /* 16 px: iOS zooms into smaller inputs when they get the focus. */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+  .dialog-backdrop { padding: 12px 8px; }
+  .dialog, .dialog.wide { padding: 14px; border-radius: 12px; }
+  .dialog-foot { flex-wrap: wrap; }
+  .tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field-inline { flex-wrap: wrap; }
+  .page-head .row, .page-head .head-actions, .page-head .actions { flex-wrap: wrap; }
+  td.r { white-space: nowrap; }
+  th, td { padding-left: 8px; padding-right: 8px; }
 }
 
 /* ---- Compatibility with the betting panel markup ---- */

@@ -196,6 +196,10 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
   **Se cierran solas** las que confirman dos fuentes: mismos títulos que una operación de la cartera, o mismo dinero
   que una operación que vino del correo del bróker. En Gastos, el movimiento enlazado muestra «↳ Invertido en …».
 - Lista por meses (tarjetas o tabla) de compras, ventas, aportaciones, retiradas, ajustes.
+- **Dinero nuevo y permutas** (2026-11-30): arriba y en cada mes, junto a «Invertido», el **dinero nuevo** (lo mismo
+  que «Dinero metido» del Resumen: cambio de valor que no es ganancia, sin saldos iniciales) y las **permutas**
+  (Invertido − dinero nuevo: compras pagadas con ventas, «Pendiente de reinvertir» o el saldo de una plataforma).
+  Con un filtro o búsqueda no se muestra (no sería del mes entero).
 - **Aportaciones periódicas**: plegadas por defecto; la cabecera dice cuántas hay activas, cuánto al mes y si hay
   meses pendientes de registrar. "+ Nueva aportación" las despliega.
 - Confirmaciones (confirmar todas, descartar improbables, no se ejecutó, borrar…) en diálogo propio.
