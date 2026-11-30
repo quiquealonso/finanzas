@@ -6,6 +6,7 @@ import { PortfolioStore } from '../../core/portfolio.store';
 import { formatDay, MASK, privacy } from '../../shared/format.utils';
 import { TemplateWizardComponent } from './template-wizard.component';
 import { API_ORIGIN } from '../../core/api-origin';
+import { ConsentPopup } from '../../shared/consent-popup';
 
 type ImportEvent = { n: number; level: 'info' | 'ok' | 'skip' | 'warn' | 'error'; text: string };
 type Status = 'new' | 'exists' | 'maybe' | 'imported' | 'cancelled';
@@ -44,6 +45,7 @@ const GMAIL = `${API_ORIGIN}/api/v2/gmail`;
 export class MailImportDialogComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly store = inject(PortfolioStore);
+  private readonly consent = inject(ConsentPopup);
   readonly closed = output<void>();
   protected readonly day = formatDay;
 
@@ -109,17 +111,14 @@ export class MailImportDialogComponent implements OnInit, OnDestroy {
     this.picked.update((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]));
   }
 
-  /** Google's consent screen in a new tab; back here, "Ya lo he conectado" reloads the status. */
+  /** Google's consent screen in a popup that closes itself; the outcome shows in a dialog and the list reloads. */
   protected async connect(add = false): Promise<void> {
-    const tab = window.open('', '_blank');
     try {
-      const { url } = await firstValueFrom(this.http.post<{ url: string }>(GMAIL + '/connect', { add }));
-      if (tab) tab.location.href = url;
-      else location.href = url;
+      await this.consent.open(() => firstValueFrom(this.http.post<{ url: string; state: string }>(GMAIL + '/connect', { add })));
     } catch (error) {
-      tab?.close();
       this.store.error(error, 'No se pudo abrir Google.');
     }
+    await this.loadGmail();
   }
 
   protected async disconnect(key = 'main'): Promise<void> {

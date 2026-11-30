@@ -101,3 +101,12 @@ test("correos de Neverless: depósitos en euros y envíos de cripto", () => {
     { kind: "transfer", symbol: "ETH", quantity: 0.12345, day: "2026-11-21", to: "Metamask", network: "Ethereum" });
   assert.equal(parseNeverlessMail("Your app just got better", "nada"), null);
 });
+
+test("consentimiento en ventana emergente: la página se cierra sola y guarda el resultado", () => {
+  const { finishConsent } = require("../dist/consent-result");
+  let html = "";
+  finishConsent({ send: (s) => { html = s; } }, "st-1", "usuario1", { ok: true, title: "Gmail conectado", text: "a &amp; b" });
+  assert.match(html, /window\.close\(\)/);
+  assert.match(html, /finanzasConsent/);
+  assert.match(html, /<h2>Gmail conectado<\/h2>/);
+});

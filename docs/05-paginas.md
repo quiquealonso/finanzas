@@ -67,6 +67,10 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
 - Límite: "Pendiente de reinvertir" no se filtra.
 
 ## Gastos · `features/spending` · nueva 2026-11-25
+- **Conectar en ventana emergente** (2026-11-30, `shared/consent-popup.ts`, `back/src/consent-result.ts`): el permiso de
+  Google o del banco se abre en una ventana pequeña que se cierra sola al volver; el resultado («Gmail conectado»,
+  «X conectado: N cuentas…» o el error) sale en un diálogo de la app y la lista se recarga. Si el navegador bloquea la
+  ventana, la pestaña entera va al permiso, como antes.
 - **Categoría «Apuestas»** (2026-11-30): pagos y cobros de casas de apuestas (también por PayPal). Lo ingresado cuenta
   como gasto y lo retirado como ingreso: el ahorro del mes refleja lo que costó apostar. Cada uno lleva «↳ En Apuestas ·
   Winamax»: el mismo movimiento enlazado en Apuestas.
@@ -163,6 +167,10 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
   cierres de Yahoo guardados 6 h en memoria). En la demo, `v2_benchmarks.json`.
 
 ## Movimientos · `features/movements` · act. 2026-11-26
+- **Conectar en ventana emergente** (2026-11-30, ver Gastos; `shared/consent-popup.ts`, `back/src/consent-result.ts`): el permiso de
+  Google o del banco se abre en una ventana pequeña que se cierra sola al volver; el resultado («Gmail conectado»,
+  «X conectado: N cuentas…» o el error) sale en un diálogo de la app y la lista se recarga. Si el navegador bloquea la
+  ventana, la pestaña entera va al permiso, como antes.
 - **Inversiones en tus cuentas** (2026-11-26, `bank-investments.component.ts`, `back/src/bank-investments.ts`): las
   inversiones que se ven en los movimientos de los bancos conectados en Gastos: compras y ventas con ISIN y títulos
   (Trade Republic), «compra de valores» del banco y dinero enviado a plataformas (MyInvestor, Lemon Way, Binance,

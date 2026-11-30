@@ -217,8 +217,8 @@ export class PortfolioApi {
   bankingBanks(country: string): Promise<{ banks: BankingBank[] }> {
     return firstValueFrom(this.http.get<{ banks: BankingBank[] }>(`${BASE}/v2/banking/banks`, { params: { country } }));
   }
-  bankingConnect(aspsp: string, country: string): Promise<{ url: string; days: number }> {
-    return firstValueFrom(this.http.post<{ url: string; days: number }>(`${BASE}/v2/banking/connect`, { aspsp, country }));
+  bankingConnect(aspsp: string, country: string): Promise<{ url: string; days: number; state: string }> {
+    return firstValueFrom(this.http.post<{ url: string; days: number; state: string }>(`${BASE}/v2/banking/connect`, { aspsp, country }));
   }
   bankingSync(): Promise<{ added: number; accounts: number; errors: string[] }> {
     return firstValueFrom(this.http.post<{ added: number; accounts: number; errors: string[] }>(`${BASE}/v2/banking/sync`, {}));

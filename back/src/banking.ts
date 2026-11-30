@@ -6,6 +6,7 @@ import { createHash, randomUUID } from "crypto";
 import jwt from "jsonwebtoken";
 import { currentUser, DEFAULT_USER, prisma, withUser } from "./prisma";
 import { handler, HttpError } from "./portfolio";
+import { finishConsent } from "./consent-result";
 import { BETTING_HOUSES, syncBettingFromBank } from "./betting-auto";
 
 /**
@@ -270,12 +271,12 @@ const pending = new Map<string, { user: string; at: number; aspsp: string; count
 /** The bank's redirect after the consent (no token): register before the user middleware. */
 export function registerBankingCallback(app: Express): void {
   app.get("/api/banking/callback", async (req: Request, res: Response) => {
-    const page = (title: string, text: string, ok = false) =>
-      res.send(`<!doctype html><meta charset="utf-8"><title>${title}</title><body style="font-family:system-ui;padding:40px;background:#111;color:#eee;max-width:640px">
-        <h2>${title}</h2><p>${text}</p><p><a style="color:#a5b4fc" href="${FRONT_URL()}/gastos">${ok ? "Ver mis gastos" : "Volver a la app"}</a></p></body>`);
     const state = String(req.query.state ?? "");
     const p = pending.get(state);
     pending.delete(state);
+    // In a popup it closes itself and the app shows the outcome (src/consent-result.ts); the link is for a whole tab.
+    const page = (title: string, text: string, ok = false) =>
+      finishConsent(res, state, p?.user ?? null, { ok, title, text }, { href: `${FRONT_URL()}/gastos`, label: ok ? "Ver mis gastos" : "Volver a la app" });
     if (!p || Date.now() - p.at > 30 * 60_000) return void page("Enlace caducado", "Vuelve a pulsar «Conectar» en la página Gastos.");
     if (req.query.error) return void page("No conectado", `El banco no ha dado el permiso: ${escapeHtml(String(req.query.error_description ?? req.query.error))}.`);
     try {
@@ -348,7 +349,7 @@ export function registerBankingRoutes(app: Express): void {
       access: { valid_until: new Date(Date.now() + days * 86_400_000 - 60_000).toISOString() },
       aspsp: { name: aspsp, country }, state, redirect_url: REDIRECT_URL(), psu_type: "personal", language: "es",
     });
-    res.json({ url: r.url, days });
+    res.json({ url: r.url, days, state });
   }));
 
   // Read again (balances and new movements). Banks allow a few background reads a day: on demand, not every minute.

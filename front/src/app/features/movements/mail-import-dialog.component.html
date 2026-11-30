@@ -51,7 +51,6 @@
                 }
               </ul>
               <button type="button" class="btn link sm" (click)="connect(true)">+ Añadir otra cuenta de Gmail</button>
-              <button type="button" class="btn link sm" (click)="loadGmail()" title="Después de dar permiso en Google">Ya la he añadido</button>
             } @else if (g.configured) {
               <span>Gmail no está conectado: se usarán los correos de ejemplo.</span>
             } @else {
@@ -137,7 +136,6 @@
         @case ('setup') {
           @if (gmail()?.configured && !gmail()?.connected) {
             <button type="button" class="btn" (click)="connect()">Conectar Gmail</button>
-            <button type="button" class="btn link" (click)="loadGmail()" title="Después de dar permiso en Google">Ya lo he conectado</button>
           }
           <button type="button" class="btn primary" (click)="scan()" [disabled]="!picked().length || !setup()">Buscar movimientos</button>
         }

@@ -5,6 +5,7 @@ import os from "os";
 import path from "path";
 import { currentUser, DEFAULT_USER, USERS } from "./prisma";
 import { handler, HttpError } from "./portfolio";
+import { finishConsent } from "./consent-result";
 
 // Read-only Gmail access (OAuth 2.0, scope gmail.readonly) for the e-mail import.
 // Secrets never live in the project: the OAuth client (downloaded from Google Cloud) and each app user's token are
@@ -225,15 +226,16 @@ export async function searchMails(query: string, onProgress?: (n: number) => voi
 // One-time states of the consent screen: state -> app user (the callback comes from Google, without our header).
 const pending = new Map<string, { user: string; at: number; add: boolean }>();
 
+const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+
 /** Routes that must work without the user header (Google's redirect): register before the user middleware. */
 export function registerGmailCallback(app: Express): void {
   app.get("/api/v2/gmail/callback", async (req: Request, res: Response) => {
-    const page = (title: string, text: string) =>
-      res.send(`<!doctype html><meta charset="utf-8"><title>${title}</title><body style="font-family:system-ui;padding:40px;background:#111;color:#eee">
-        <h2>${title}</h2><p>${text}</p><p>Puedes cerrar esta pestaña y volver a la app.</p></body>`);
     const state = String(req.query.state ?? "");
     const p = pending.get(state);
     pending.delete(state);
+    // The popup closes itself; the app shows the outcome in its own dialog (src/consent-result.ts).
+    const page = (title: string, text: string, ok = false) => finishConsent(res, state, p?.user ?? null, { ok, title, text: escapeHtml(text) });
     if (!p || Date.now() - p.at > 10 * 60_000) return void page("Enlace caducado", "Vuelve a pulsar «Conectar Gmail» en la app.");
     if (req.query.error) return void page("No conectado", "Has cancelado el permiso en Google.");
     try {
@@ -249,7 +251,7 @@ export function registerGmailCallback(app: Express): void {
       const existing = accounts(p.user).find((k) => (readToken(p.user, k)?.email ?? "").toLowerCase() === email.toLowerCase());
       const key = existing ?? (p.add && accounts(p.user).includes(MAIN) ? keyOf(email) : MAIN);
       saveToken(p.user, token, key);
-      page("Gmail conectado", `La app ya puede leer (solo leer) los correos de ${email || "tu cuenta"}.`);
+      page("Gmail conectado", `La app ya puede leer (solo leer) los correos de ${email || "tu cuenta"}.`, true);
     } catch (e: any) {
       page("No se pudo conectar", String(e?.message ?? e));
     }
@@ -278,7 +280,7 @@ export function registerGmailRoutes(app: Express): void {
       // select_account: with "add", Google lets you pick the other address instead of reusing the open session.
       access_type: "offline", prompt: add ? "consent select_account" : "consent", state,
     }).toString();
-    res.json({ url: url.toString() });
+    res.json({ url: url.toString(), state });
   }));
 
   app.post("/api/v2/gmail/disconnect", handler(async (req, res) => {

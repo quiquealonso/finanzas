@@ -1,6 +1,6 @@
 import { Component, Injectable, inject, signal } from '@angular/core';
 
-type Ask = { title: string; message: string; ok: string; danger: boolean; resolve: (yes: boolean) => void };
+type Ask = { title: string; message: string; ok: string; danger: boolean; notice?: boolean; resolve: (yes: boolean) => void };
 
 /**
  * In-app confirmation instead of the browser's confirm(): `await confirm.ask('¿Borrar…?')` → true / false.
@@ -25,6 +25,14 @@ export class ConfirmService {
     });
   }
 
+  /** A notice with one button (e.g. the outcome of connecting Gmail or a bank). */
+  tell(message: string, options: { title?: string } = {}): Promise<void> {
+    return new Promise((resolve) => {
+      this.current()?.resolve(false);
+      this.current.set({ title: options.title ?? 'Aviso', message, ok: 'Entendido', danger: false, notice: true, resolve: () => resolve() });
+    });
+  }
+
   answer(yes: boolean): void {
     const c = this.current();
     this.current.set(null);
@@ -43,7 +51,7 @@ export class ConfirmService {
           <div class="dialog-head"><h2>{{ c.title }}</h2></div>
           <p class="msg">{{ c.message }}</p>
           <div class="dialog-foot">
-            <button type="button" class="btn" (click)="confirm.answer(false)">Cancelar</button>
+            @if (!c.notice) { <button type="button" class="btn" (click)="confirm.answer(false)">Cancelar</button> }
             <button type="button" class="btn primary" [class.danger-fill]="c.danger" (click)="confirm.answer(true)" #ok>{{ c.ok }}</button>
           </div>
         </div>
@@ -51,7 +59,7 @@ export class ConfirmService {
     }
   `,
   styles: `
-    .msg { margin: 0; color: var(--text-2); line-height: 1.5; font-size: 14px; }
+    .msg { margin: 0; color: var(--text-2); line-height: 1.5; font-size: 14px; white-space: pre-line; }
     .danger-fill { background: var(--down); border-color: var(--down); color: #fff; }
     .danger-fill:hover { background: var(--down); opacity: 0.9; }
   `

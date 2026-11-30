@@ -5,6 +5,12 @@ Formato: **fecha · decisión** — porqué. (Alternativas descartadas.)
 
 ## 2026-11
 
+- **2026-11-30 · Permisos de Google y del banco en ventana emergente** — Google y los bancos no se dejan cargar dentro de
+  un iframe, así que un diálogo con su pantalla dentro no es posible. La ventana emergente se cierra sola y la app pide
+  el resultado al back por el `state` de un solo uso (cada 2 s, o al momento si la ventana avisa por `postMessage`). No
+  se confía solo en `window.opener`: Google y algunos bancos lo cortan (COOP). Alternativas descartadas: nueva pestaña
+  con «ya puedes cerrarla» (lo de antes) y redirigir la app entera (se pierde lo que estabas haciendo).
+
 - **2026-11-30 · Compraventas de las wallets por valor (±6 %)** — la cadena solo da saldos, no las operaciones: un token
   que baja y otro que sube por casi el mismo dinero en la misma lectura es una compraventa. 6 % cubre comisión,
   deslizamiento y el precio que se mueve hasta la sincronización. Se apunta como traspaso (coste heredado, permuta en

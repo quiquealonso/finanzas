@@ -4,6 +4,7 @@ import { PortfolioApi } from '../../core/portfolio-api.service';
 import { PortfolioStore } from '../../core/portfolio.store';
 import { BankingBank, BankingStatus, BankTx, SpendCategory } from '../../core/portfolio.models';
 import { ConfirmService } from '../../shared/confirm-dialog.component';
+import { ConsentPopup } from '../../shared/consent-popup';
 import { DonutChartComponent, DonutSegment } from '../../shared/donut-chart.component';
 import { formatDay, formatMoney, formatMoney0, formatSignedMoney, signClass } from '../../shared/format.utils';
 
@@ -29,6 +30,7 @@ export class SpendingPageComponent {
   private readonly api = inject(PortfolioApi);
   private readonly store = inject(PortfolioStore);
   private readonly confirm = inject(ConfirmService);
+  private readonly consent = inject(ConsentPopup);
   protected readonly money = formatMoney;
   protected readonly money0 = formatMoney0;
   protected readonly signed = formatSignedMoney;
@@ -236,12 +238,16 @@ export class SpendingPageComponent {
   protected async connect(b: { name: string; country: string }): Promise<void> {
     this.connecting.set(`${b.name}|${b.country}`);
     try {
-      const r = await this.api.bankingConnect(b.name, b.country);
-      window.location.href = r.url; // the bank's own consent screen; it comes back to /api/banking/callback
+      // The bank's own consent screen in a popup; it comes back to /api/banking/callback, which closes it.
+      const r = await this.consent.open(() => this.api.bankingConnect(b.name, b.country));
+      if (r?.ok) {
+        await this.load();
+        await this.store.changed();
+      }
     } catch (e) {
       this.store.error(e, 'No se pudo empezar la conexión.');
-      this.connecting.set(null);
     }
+    this.connecting.set(null);
   }
 
   protected async toggleAccount(id: string, hidden: boolean): Promise<void> {
