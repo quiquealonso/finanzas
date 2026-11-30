@@ -416,6 +416,8 @@ export interface WalletDiff {
 export interface WalletsData {
   accounts: Array<{ chain: string; address: string; lastSyncAt: string | null; lastError: string | null }>;
   pending: WalletDiff[];
+  /** One token down and another up by about the same money (back/src/wallets.ts → findSwaps). */
+  swaps?: Array<{ from: WalletDiff; to: WalletDiff; outEur: number; inEur: number | null; gapPct: number | null }>;
   unmapped: Array<{ chain: string; token: string; symbol: string | null; name: string | null; amount: number; usdPrice: number | null; usdValue: number | null }>;
 }
 
@@ -456,6 +458,8 @@ export interface BankTx {
   category: string | null; categorySource: string | null; internal: boolean; note: string | null; account: string; bank: string;
   /** Asset of the portfolio this money went into (or came from), once linked in Movimientos. */
   investedIn?: string | null; investedOn?: string | null; investedType?: 'BUY' | 'SELL' | null;
+  /** Betting house in Apuestas this movement went to (or came from). */
+  bettingHouse?: string | null;
 }
 
 // ---------------------------------------------------------------- Fiscalidad (back/src/tax.ts)

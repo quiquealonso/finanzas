@@ -18,10 +18,30 @@
       <section class="card wallet-card">
         <div class="wallet-head">
           <strong>Wallets: revisa estas diferencias</strong>
-          <span class="faint small">Las diferencias de hasta un 2 % (staking, comisiones) se ajustan solas.</span>
+          <span class="faint small">Las diferencias de hasta un 2 % (staking, comisiones) se ajustan solas. Un token que baja y otro que sube por el mismo dinero (±6 %) se proponen como compraventa.</span>
         </div>
         <ul class="wallet-list">
+          @for (s of w.swaps ?? []; track s.from.chain + s.from.token + s.to.token) {
+            <li class="swap">
+              <span>
+                <span class="badge">Compraventa</span>
+                <strong>{{ s.from.symbol || s.from.assetName }} → {{ s.to.symbol || s.to.assetName }}</strong>
+                <span class="faint small">{{ chainName(s.from.chain) }}</span>
+              </span>
+              <span class="num small">
+                <span class="down">{{ fmt.formatQty(s.from.diff) }} {{ s.from.symbol }}</span> ·
+                <span class="up">+{{ fmt.formatQty(s.to.diff) }} {{ s.to.symbol }}</span> ·
+                {{ fmt.formatMoney(s.outEur) }}
+                @if (s.gapPct !== null) { <span class="faint">(diferencia {{ s.gapPct }} %: comisión y precio)</span> } @else { <span class="faint">(sin precio de {{ s.to.symbol }}: vale lo que salió)</span> }
+              </span>
+              <span class="row">
+                <button type="button" class="btn sm primary" [disabled]="walletBusy() === s.from.chain + s.from.token" (click)="applySwap(s)"
+                  title="Venta de lo que salió y compra de lo que entró, con el mismo dinero: el token nuevo hereda el coste">Apuntar compraventa</button>
+              </span>
+            </li>
+          }
           @for (d of w.pending; track d.chain + d.token) {
+            @if (swapTokens().has(d.chain + d.token)) { } @else {
             <li>
               <span><strong>{{ d.assetName }}</strong> <span class="faint small">{{ chainName(d.chain) }}</span></span>
               <span class="num small">En la wallet {{ fmt.formatQty(d.onChain) }} · en la app {{ fmt.formatQty(d.inApp) }}
@@ -29,6 +49,7 @@
               <button type="button" class="btn sm" [disabled]="walletBusy() === d.chain + d.token" (click)="applyWallet(d)"
                 title="Pone en la app la cantidad de la wallet (compra o venta de ajuste al precio de hoy)">Ajustar a la wallet</button>
             </li>
+            }
           }
           @for (u of w.unmapped; track u.chain + u.token) {
             <li>

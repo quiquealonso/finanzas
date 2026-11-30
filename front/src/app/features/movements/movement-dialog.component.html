@@ -73,7 +73,14 @@
         </label>
       </div>
 
-      @if (kind() === 'sell') {
+      @if ((kind() === 'buy' || kind() === 'sell') && bankCash(); as c) {
+        <label class="check">
+          <input type="checkbox" name="useBankCash" [(ngModel)]="useBankCash" (ngModelChange)="$event && (useCash = false)" />
+          {{ kind() === 'buy' ? 'Pagado con el saldo de' : 'El dinero se queda en el saldo de' }} {{ c.bankName }} (hay {{ fmt.formatMoney(c.valueEur) }})
+        </label>
+      }
+      @if (useBankCash && bankCash()) {
+      } @else if (kind() === 'sell') {
         <label class="check">
           <input type="checkbox" name="useCash" [(ngModel)]="useCash" />
           Guardar el importe en "Pendiente de reinvertir" (no baja el patrimonio)

@@ -48,10 +48,10 @@ Al pedir un cambio: "mira el backlog, punto X". Al terminarlo se mueve a **Hecho
 
 - [ ] (Inmobiliario) WeCity: confirmar con un cobro real si las amortizaciones llegan con retención del 19 % y, si es así, restarla sola; pagos de solo intereses (sin capital). Prioridad: media
 
-- [ ] (Movimientos) Neverless desde el correo: depósitos en euros («Se ha añadido dinero») y envíos de cripto a Metamask («Tu transferencia se ha completado»). Sin API pública; las compras dentro de Neverless no llegan por correo. Prioridad: media
 
 ## Hecho
 
+- [x] 2026-11-30 · (Movimientos, Activos, Apuestas) Neverless desde el correo y el banco; compraventas detectadas en las wallets; pagar con el saldo de la plataforma; Apuestas enlazadas con Gastos.
 - [x] 2026-11-30 · (Apuestas, Gastos) Categoría «Apuestas» y depósitos/retiradas de las casas desde el banco, solos. Varias cuentas de Gmail.
 - [x] 2026-11-30 · (Inmobiliario) WeCity: saldo del wallet, recargas (correo y banco) y amortizaciones del correo listas para apuntar; proyectos abiertos para rellenar un ticket nuevo.
 - [x] 2026-11-28 · (Web) Página de presentación del proyecto en la raíz de GitHub Pages; la demo pasa a `/finanzas/demo/`. Paso de Fiscalidad en el tutorial.

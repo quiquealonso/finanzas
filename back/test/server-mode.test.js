@@ -77,3 +77,27 @@ test("correos de Winamax: depósitos y retiradas con fecha e importe", () => {
   assert.equal(parseWinamaxMail("Retirada instantánea validada", "  Fecha: 2026-11-20 09:00:00\n  Importe: 150,00 €").type, "WITHDRAWAL");
   assert.equal(parseWinamaxMail("Sube la temperatura en las mesas", "Fecha: 2026-11-20\nImporte: 5,00 €"), null);
 });
+
+test("compraventas en las wallets: una bajada y una subida del mismo dinero (±6 %)", () => {
+  const { findSwaps } = require("../dist/wallets");
+  const d = (token, diff, priceEur) => ({ chain: "solana", token, diff, priceEur });
+  // 100 USDC (≈ 92 €) fuera, 1.000.000 RIBBIT (≈ 90 €) dentro: compraventa.
+  assert.deepEqual(findSwaps([d("usdc", -100, 0.92), d("ribbit", 1_000_000, 0.00009)]).map((s) => [s.from, s.to]), [[0, 1]]);
+  // Mucha diferencia de valor: no.
+  assert.equal(findSwaps([d("usdc", -100, 0.92), d("ribbit", 1_000_000, 0.00005)]).length, 0);
+  // La que entra sin precio, siendo la única pareja posible: sí, con el valor de lo que salió.
+  const s = findSwaps([d("usdc", -100, 0.92), d("nuevo", 5, 0)]);
+  assert.equal(s.length, 1);
+  assert.equal(s[0].inEur, null);
+  // Dos subidas: se queda con la más parecida en valor.
+  assert.equal(findSwaps([d("usdc", -100, 1), d("a", 1, 80), d("b", 1, 99)])[0].to, 2);
+});
+
+test("correos de Neverless: depósitos en euros y envíos de cripto", () => {
+  const { parseNeverlessMail } = require("../dist/neverless");
+  assert.deepEqual(parseNeverlessMail("🔥 Se ha añadido dinero", "Ya está generando\u200e un 4.00% TAE\n 1.000 € ha sido añadido\n Acabas de recibir un depósito de 1.000 € .\n"),
+    { kind: "deposit", amountEur: 1000 });
+  assert.deepEqual(parseNeverlessMail("Tu transferencia se ha completado", " To: Metamask\n Network: Ethereum\n Sent: ETH 0,12345\n On: 21 November 2026, 12:00 (CET)\n"),
+    { kind: "transfer", symbol: "ETH", quantity: 0.12345, day: "2026-11-21", to: "Metamask", network: "Ethereum" });
+  assert.equal(parseNeverlessMail("Your app just got better", "nada"), null);
+});

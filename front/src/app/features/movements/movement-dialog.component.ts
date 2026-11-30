@@ -44,6 +44,13 @@ export class MovementDialogComponent implements OnInit {
   protected buyPrice: number | null = null;
   protected fee: number | null = null;
   protected useCash = true;
+  /** Buy paid from (or sale kept in) the balance of the asset's own platform (Neverless, WeCity…). */
+  protected useBankCash = false;
+  protected readonly bankCash = computed(() => {
+    const a = this.asset();
+    if (!a) return null;
+    return this.store.assets().find((x) => x.isLiquidity && x.bankId === a.bankId && x.id !== a.id && x.name !== 'Pendiente de reinvertir') ?? null;
+  });
   protected value: number | null = null;
   protected note = '';
 
@@ -202,7 +209,8 @@ export class MovementDialogComponent implements OnInit {
       if (!(this.price && this.price > 0)) return this.error.set('Indica el precio.');
       Object.assign(body, {
         assetId: asset.id, quantity: round(qty, 8), price: this.price, fee: this.fee ?? 0,
-        useCash: this.useCash
+        useCash: this.useCash || this.useBankCash,
+        cashFrom: this.useBankCash && this.bankCash() ? 'bank' : undefined
       });
     } else if (kind === 'deposit') {
       if (!(this.amount && this.amount > 0)) return this.error.set('Indica el importe.');

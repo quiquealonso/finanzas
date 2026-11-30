@@ -118,6 +118,8 @@ async function candidates(all: boolean) {
     if (d.kind === "platform" && d.platform && linked.has(norm(d.platform))) continue;
     // Money to the WeCity wallet: Inmobiliario turns it into wallet top-ups (src/wecity.ts).
     if (d.kind === "platform" && (d.platform === "WeCity" || d.platform === "Lemon Way")) continue;
+    // Money to Neverless: Movimientos → Neverless turns it into deposits into its balance (src/neverless.ts).
+    if (d.kind === "platform" && d.platform === "Neverless") continue;
     const amount = Math.abs(r.amount);
     const bank = bankFor(banks, d.platform);
     let asset: { id: string; name: string } | null = null;

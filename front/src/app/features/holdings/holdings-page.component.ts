@@ -110,6 +110,22 @@ export class HoldingsPageComponent {
     }
   }
 
+  /** Tokens that are part of a detected swap: shown in the swap, not as loose adjustments. */
+  protected readonly swapTokens = computed(() => new Set((this.wallets()?.swaps ?? []).flatMap((s) => [s.from.chain + s.from.token, s.to.chain + s.to.token])));
+
+  protected async applySwap(s: NonNullable<WalletsData['swaps']>[number]): Promise<void> {
+    this.walletBusy.set(s.from.chain + s.from.token);
+    try {
+      await this.api.walletSwap({ chain: s.from.chain, token: s.from.token }, { chain: s.to.chain, token: s.to.token });
+      await this.store.changed(`Compraventa apuntada: ${s.from.symbol ?? s.from.assetName} → ${s.to.symbol ?? s.to.assetName}.`);
+      this.api.wallets().then((d) => this.wallets.set(d)).catch(() => undefined);
+    } catch (error) {
+      this.store.error(error, 'No se pudo apuntar la compraventa.');
+    } finally {
+      this.walletBusy.set(null);
+    }
+  }
+
   protected async applyWallet(d: WalletDiff): Promise<void> {
     this.walletBusy.set(d.chain + d.token);
     try {

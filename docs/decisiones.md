@@ -5,6 +5,12 @@ Formato: **fecha · decisión** — porqué. (Alternativas descartadas.)
 
 ## 2026-11
 
+- **2026-11-30 · Compraventas de las wallets por valor (±6 %)** — la cadena solo da saldos, no las operaciones: un token
+  que baja y otro que sube por casi el mismo dinero en la misma lectura es una compraventa. 6 % cubre comisión,
+  deslizamiento y el precio que se mueve hasta la sincronización. Se apunta como traspaso (coste heredado, permuta en
+  Fiscalidad), no como dos ajustes (que darían una venta y una compra a precio de hoy sin relación). Alternativa
+  descartada: leer las transacciones de cada cadena (un indexador por red, mucho más frágil).
+
 - **2026-11-30 · Apuestas desde el banco, sin confirmar** — el usuario no va a apuntar a mano (lo dijo así), y un pago a
   Winamax o Bet365 es inequívoco. Entra solo en Apuestas; si sobra, se borra y queda descartado. En Gastos, categoría
   propia «Apuestas» como gasto/ingreso (no como traspaso interno): el mes refleja lo que costó apostar. Desde el día

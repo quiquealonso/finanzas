@@ -109,7 +109,47 @@ async function evmBalances(chain: string, address: string): Promise<Balance[]> {
   return out;
 }
 
-type Diff = { chain: string; token: string; symbol: string | null; assetId: string; assetName: string; onChain: number; inApp: number; diff: number; diffEur: number; tiny: boolean };
+type Diff = {
+  chain: string; token: string; symbol: string | null; assetId: string; assetName: string; onChain: number; inApp: number; diff: number; diffEur: number; tiny: boolean;
+  priceEur: number; priceLocal: number; currency: string;
+};
+
+/** Gap allowed between what left and what came in of a swap (fees, slippage, prices moving since): share of the value. */
+export const SWAP_GAP = 0.06;
+
+export type Swap = { from: Diff; to: Diff; outEur: number; inEur: number | null; gapPct: number | null };
+
+/**
+ * Swaps inside the wallets: one token went down and another went up by about the same money. Each decrease is paired
+ * with the increase closest in value (within SWAP_GAP). An increase without price is paired only when it is the only
+ * increase and there is only one decrease (its value is then taken from what left).
+ */
+export function findSwaps(diffs: Array<Pick<Diff, "chain" | "token" | "diff" | "priceEur"> & Partial<Diff>>): Array<{ from: number; to: number; outEur: number; inEur: number | null; gapPct: number | null }> {
+  const outs = diffs.map((d, i) => ({ d, i })).filter((x) => x.d.diff < 0 && x.d.priceEur > 0);
+  const ins = diffs.map((d, i) => ({ d, i })).filter((x) => x.d.diff > 0);
+  const used = new Set<number>();
+  const out: Array<{ from: number; to: number; outEur: number; inEur: number | null; gapPct: number | null }> = [];
+  for (const o of outs.sort((a, b) => Math.abs(b.d.diff) * b.d.priceEur - Math.abs(a.d.diff) * a.d.priceEur)) {
+    const outEur = Math.abs(o.d.diff) * o.d.priceEur;
+    let best: { i: number; inEur: number; gap: number } | null = null;
+    for (const n of ins) {
+      if (used.has(n.i) || n.d.token === o.d.token && n.d.chain === o.d.chain || !(n.d.priceEur > 0)) continue;
+      const inEur = n.d.diff * n.d.priceEur;
+      const gap = Math.abs(inEur - outEur) / outEur;
+      if (gap <= SWAP_GAP && (!best || gap < best.gap)) best = { i: n.i, inEur, gap };
+    }
+    if (best) {
+      used.add(best.i);
+      out.push({ from: o.i, to: best.i, outEur: Math.round(outEur * 100) / 100, inEur: Math.round(best.inEur * 100) / 100, gapPct: Math.round(best.gap * 1000) / 10 });
+    }
+  }
+  const unpricedIns = ins.filter((n) => !(n.d.priceEur > 0) && !used.has(n.i));
+  if (outs.length === 1 && ins.length === 1 && unpricedIns.length === 1 && !out.length) {
+    const o = outs[0];
+    out.push({ from: o.i, to: unpricedIns[0].i, outEur: Math.round(Math.abs(o.d.diff) * o.d.priceEur * 100) / 100, inEur: null, gapPct: null });
+  }
+  return out;
+}
 
 /** Reads every wallet, stores the balances and adjusts the small differences. */
 export async function syncWallets(): Promise<{ adjusted: Diff[]; pending: Diff[]; errors: string[] }> {
@@ -143,7 +183,13 @@ export async function syncWallets(): Promise<{ adjusted: Diff[]; pending: Diff[]
 
   const diffs = await walletDiffs();
   const adjusted: Diff[] = [], pending: Diff[] = [];
+  // Tokens of a likely swap wait for the user (booked as a swap, not as two adjustments).
+  const inSwap = new Set(findSwaps(diffs).flatMap((s) => [s.from, s.to]).map((i) => `${diffs[i].chain}:${diffs[i].token}`));
   for (const d of diffs) {
+    if (inSwap.has(`${d.chain}:${d.token}`)) {
+      pending.push(d);
+      continue;
+    }
     // Under MIN_DIFF_USD nothing is written: staking rewards build up and are booked in one adjustment once they
     // reach it, instead of a tiny "Ajuste" every day.
     if (d.tiny) continue;
@@ -160,24 +206,26 @@ export async function syncWallets(): Promise<{ adjusted: Diff[]; pending: Diff[]
 
 /** Mapped tokens whose on-chain amount (summed over wallets) differs from the asset quantity. */
 async function walletDiffs(): Promise<Diff[]> {
-  const rows: Array<{ chain: string; token: string; symbol: string | null; assetId: string; assetName: string; onChain: unknown; inApp: unknown; priceEur: unknown }> =
+  const rows: Array<{ chain: string; token: string; symbol: string | null; assetId: string; assetName: string; onChain: unknown; inApp: unknown; priceEur: unknown; priceLocal: unknown; currency: string }> =
     await prisma.$queryRawUnsafe(
       `select t.chain, t.token, t.symbol, a.id as "assetId", a.name as "assetName",
-              coalesce(sum(b.amount), 0) as "onChain", a.quantity as "inApp", a."marketPriceEur" as "priceEur"
+              coalesce(sum(b.amount), 0) as "onChain", a.quantity as "inApp", a."marketPriceEur" as "priceEur",
+              a."marketPriceLocal" as "priceLocal", a.currency::text as currency
          from wallet_tokens t
          join assets a on a.id = t."assetId"
          left join wallet_balances b on b.chain = t.chain and b.token = t.token
         where exists (select 1 from wallet_accounts w where w.chain = t.chain and w."lastError" is null)
-        group by t.chain, t.token, t.symbol, a.id, a.name, a.quantity, a."marketPriceEur"`
+        group by t.chain, t.token, t.symbol, a.id, a.name, a.quantity, a."marketPriceEur", a."marketPriceLocal", a.currency`
     );
   // fxOn gives euros per dollar.
   const minDiffEur = MIN_DIFF_USD * (await fxOn("USD", madridToday()).catch(() => 0.9));
   return rows
-    .map(({ priceEur, ...r }) => {
+    .map(({ priceEur, priceLocal, ...r }) => {
       const diff = round(num(r.onChain) - num(r.inApp), 9);
       const diffEur = round(Math.abs(diff) * num(priceEur), 2);
       // Without a price the value is unknown: always shown.
-      return { ...r, onChain: round(num(r.onChain), 9), inApp: round(num(r.inApp), 9), diff, diffEur, tiny: num(priceEur) > 0 && diffEur < minDiffEur };
+      return { ...r, onChain: round(num(r.onChain), 9), inApp: round(num(r.inApp), 9), diff, diffEur, tiny: num(priceEur) > 0 && diffEur < minDiffEur,
+               priceEur: num(priceEur), priceLocal: num(priceLocal) };
     })
     // Below a millionth of the position (or of a unit) it is rounding, not a change.
     .filter((r) => Math.abs(r.diff) > Math.max(1e-6, r.inApp * 1e-6));
@@ -224,6 +272,7 @@ export function registerWalletRoutes(app: Express): void {
     const accounts = await prisma.$queryRawUnsafe(`select chain, address, "lastSyncAt", "lastError" from wallet_accounts order by chain`);
     // Differences worth less than MIN_DIFF_USD wait (not shown) until they build up to it.
     const pending = (await walletDiffs()).filter((d) => !d.tiny);
+    const swaps = findSwaps(pending).map((s) => ({ from: pending[s.from], to: pending[s.to], outEur: s.outEur, inEur: s.inEur, gapPct: s.gapPct }));
     const unmapped = await prisma.$queryRawUnsafe(
       `select b.chain, b.token, t.symbol, t.name, sum(b.amount)::float as amount, max(b."usdPrice")::float as "usdPrice",
               (sum(b.amount) * max(b."usdPrice"))::float as "usdValue"
@@ -234,7 +283,31 @@ export function registerWalletRoutes(app: Express): void {
         order by 7 desc nulls last`,
       MIN_USD
     );
-    res.json({ accounts, pending, unmapped });
+    res.json({ accounts, pending, unmapped, swaps });
+  }));
+
+  /**
+   * A swap seen in the wallets (one token down, another up): booked as a transfer between the two assets, so the new
+   * token keeps the cost of the old one and Fiscalidad sees a crypto swap. Prices: today's of what left; what came in
+   * takes the same money (fees and slippage go in its price).
+   */
+  app.post("/api/v2/wallets/swap", handler(async (req, res) => {
+    const diffs = await walletDiffs();
+    const from = diffs.find((d) => d.chain === req.body?.from?.chain && d.token === req.body?.from?.token);
+    const to = diffs.find((d) => d.chain === req.body?.to?.chain && d.token === req.body?.to?.token);
+    if (!from || !to || !(from.diff < 0) || !(to.diff > 0)) throw new HttpError(404, "Esa compraventa ya no está pendiente: vuelve a sincronizar.");
+    if (!(from.priceLocal > 0)) throw new HttpError(400, `${from.assetName} no tiene precio: no se puede valorar la venta.`);
+    const day = madridToday();
+    const quantity = Math.abs(from.diff);
+    const proceedsEur = quantity * from.priceEur;
+    const toFx = await fxOn(to.currency, day);
+    const buyPrice = proceedsEur / (to.diff * toFx);
+    const result = await createMovement({
+      kind: "transfer", fromAssetId: from.assetId, toAssetId: to.assetId, quantity, sellPrice: from.priceLocal, buyPrice, fee: 0, date: day,
+      note: `Compraventa en la wallet: ${from.symbol ?? from.assetName} → ${to.symbol ?? to.assetName}`,
+    });
+    await refreshSnapshots(result.assetIds, result.day);
+    res.json({ ok: true });
   }));
 
   // Applies one pending difference: the asset takes the on-chain amount.

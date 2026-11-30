@@ -380,9 +380,12 @@ export function registerBankingRoutes(app: Express): void {
       `select t.id, to_char(t."bookingDate", 'YYYY-MM-DD') as date, t.amount::float as amount, t.currency, t.description,
               t.counterparty, t.category, t."categorySource", t.internal, t.note, a.name as account, l.aspsp as bank,
               -- What the money was invested in (Movimientos → «Inversiones en tus cuentas»).
-              ia.name as "investedIn", to_char(o."occurredAt", 'YYYY-MM-DD') as "investedOn", o."operationType"::text as "investedType"
+              ia.name as "investedIn", to_char(o."occurredAt", 'YYYY-MM-DD') as "investedOn", o."operationType"::text as "investedType",
+              -- The betting house it went to or came from (Apuestas, back/src/betting-auto.ts).
+              bh.name as "bettingHouse"
          from bank_transactions t join bank_accounts a on a.id = t."accountId" join bank_links l on l.id = a."linkId"
          left join asset_operations o on o.id = t."invOperationId" left join assets ia on ia.id = o."assetId"
+         left join betting_transactions bt on bt."sourceId" = 'bank:' || t.id left join betting_houses bh on bh.id = bt."bettingHouseId"
         where t."bookingDate" >= $1::date and not a.hidden
         order by t."bookingDate" desc, t."createdAt" desc`, from);
     res.json({ transactions: rows });

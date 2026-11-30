@@ -68,7 +68,8 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
 
 ## Gastos · `features/spending` · nueva 2026-11-25
 - **Categoría «Apuestas»** (2026-11-30): pagos y cobros de casas de apuestas (también por PayPal). Lo ingresado cuenta
-  como gasto y lo retirado como ingreso: el ahorro del mes refleja lo que costó apostar.
+  como gasto y lo retirado como ingreso: el ahorro del mes refleja lo que costó apostar. Cada uno lleva «↳ En Apuestas ·
+  Winamax»: el mismo movimiento enlazado en Apuestas.
 - **Para qué**: como Fintonic. Cuentas del día a día (BBVA, Trade Republic) leídas con **Open Banking** (PSD2, solo
   lectura) a través de Enable Banking: efectivo disponible, ingresos, gastos, ahorro y en qué se va el dinero.
 - **Conectar**: «+ Conectar banco» → web/app del banco (allí se da el permiso, ~180 días; la app no ve la contraseña ni
@@ -108,6 +109,11 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
   y `…/terminos.html`. Las pide Enable Banking al registrar la aplicación. Contacto por issues de GitHub (sin correo).
 
 ## Activos · `features/holdings`
+- **Compraventas en las wallets** (2026-11-30, `wallets.ts → findSwaps`): un token que baja y otro que sube por el mismo
+  dinero (±6 %: comisión, deslizamiento y precio) en la misma sincronización se proponen juntos como «Compraventa»
+  (USDC → RBT). «Apuntar compraventa» = traspaso entre los dos activos (el nuevo hereda el coste; Fiscalidad lo ve como
+  permuta). Lo que entra sin precio toma el valor de lo que salió. Sus tokens no se ajustan solos aunque la diferencia
+  sea pequeña.
 - KPIs arriba (valor, invertido, resultado, hoy). Filtro Banco/Tipo + buscador, agrupar por banco, sin saldo.
 - "Ordenar por" (valor, resultado, %, hoy, A-Z) y ver como Tarjetas (6 por fila) o Tabla.
 - Pulsar un activo: ficha con comprar, vender, ajustar, editar (ticker, región…). Botones + Banco, + Activo,
@@ -172,6 +178,15 @@ Al cambiar una página, **actualiza su sección** (y la fecha).
 - **Aportaciones periódicas**: plegadas por defecto; la cabecera dice cuántas hay activas, cuánto al mes y si hay
   meses pendientes de registrar. "+ Nueva aportación" las despliega.
 - Confirmaciones (confirmar todas, descartar improbables, no se ejecutó, borrar…) en diálogo propio.
+- **Neverless** (2026-11-30, `neverless.component.ts`, `back/src/neverless.ts`; sin API pública): tarjeta con el saldo
+  en euros («Saldo Neverless») y novedades de sus correos (las dos cuentas de Gmail) y del banco, con «Apuntar»:
+  - Depósito («Se ha añadido dinero» y la transferencia del banco del mismo dinero, ±5 días, una vez) → ingreso en el saldo.
+  - Envío de cripto («Tu transferencia se ha completado», p. ej. ETH a Metamask) → traspaso del activo de Neverless al
+    mismo token de tus wallets (no cuenta dos veces). Si la wallet ya lo tenía en la app, se deja como estaba.
+  - Las compras dentro de Neverless no llegan por correo: a mano, con «Pagado con el saldo de Neverless».
+- **Pagar con el saldo de la plataforma** (2026-11-30): en una compra o venta, si el banco del activo tiene saldo
+  (Neverless, WeCity…), «Pagado con el saldo de X» lo resta (o, en una venta, lo deja ahí) en vez de usar «Pendiente de
+  reinvertir» (`cashFrom: "bank"`).
 - **Importar del correo** (Gmail, solo lectura), diálogo en 3 pasos (`mail-import-dialog.component.*`):
   - **Varias cuentas de Gmail** (2026-11-30): «+ Añadir otra cuenta de Gmail» abre Google para elegir otra dirección;
     cada búsqueda (importación, WeCity, plantillas) mira en todas. «Quitar» desconecta una. La app de Google está en

@@ -79,6 +79,9 @@ async function addAll(found: Found[]): Promise<number> {
     );
     if (twin) {
       await prisma.$executeRawUnsafe(`insert into betting_ignored ("sourceId", "pairedWith") values ($1, $2) on conflict do nothing`, r.sourceId, twin.id);
+      // The note says it was seen in both places.
+      const both = r.sourceId.startsWith("mail:") ? " · también en el correo" : " · también en el banco";
+      await prisma.$executeRawUnsafe(`update betting_transactions set note = left(coalesce(note, '') || $2, 200) where id = $1 and coalesce(note, '') not like '%también en el%'`, twin.id, both);
       continue;
     }
     await prisma.$executeRawUnsafe(

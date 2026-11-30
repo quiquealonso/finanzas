@@ -494,10 +494,12 @@ export async function createMovement(body: any): Promise<MovementResult> {
       touched.push(asset.id);
 
       if (body?.useCash) {
-        const cash = await reinvestAccount(tx);
+        // cashFrom "bank": the balance of the asset's own bank (Neverless, WeCity…); otherwise "Pendiente de reinvertir".
+        const fromBank = body?.cashFrom === "bank";
+        const cash = fromBank ? await cashAssetOf(tx, asset.bankId) : await reinvestAccount(tx);
         const grossLocal = quantity * price;
         const amountEur = round((kind === "buy" ? grossLocal + fee : grossLocal - fee) * fx, 2);
-        if (kind === "buy") ensureBalance(cash, amountEur);
+        if (kind === "buy" && !fromBank) ensureBalance(cash, amountEur);
         await addOp(tx, {
           assetId: cash.id, type: kind === "buy" ? "SELL" : "BUY", kind: kind === "buy" ? "withdraw" : "deposit",
           day, quantity: amountEur, priceLocal: 1, fxToEur: 1, groupId,

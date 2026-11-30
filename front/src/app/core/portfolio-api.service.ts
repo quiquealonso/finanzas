@@ -265,6 +265,11 @@ export class PortfolioApi {
     return firstValueFrom(this.http.post(`${BASE}/v2/hyperliquid/sync`, {}));
   }
 
+  /** Books a swap seen in the wallets as a transfer between the two assets. */
+  walletSwap(from: { chain: string; token: string }, to: { chain: string; token: string }): Promise<unknown> {
+    return firstValueFrom(this.http.post(`${BASE}/v2/wallets/swap`, { from, to }));
+  }
+
   wallets(): Promise<WalletsData> {
     return firstValueFrom(this.http.get<WalletsData>(`${BASE}/v2/wallets`));
   }

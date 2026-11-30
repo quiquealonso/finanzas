@@ -29,6 +29,7 @@ import { registerBankInvestmentRoutes } from "./bank-investments";
 import { registerTaxRoutes } from "./tax";
 import { registerWecityRoutes } from "./wecity";
 import { registerBettingAutoRoutes } from "./betting-auto";
+import { registerNeverlessRoutes } from "./neverless";
 
 dotenv.config();
 
@@ -85,6 +86,7 @@ registerBankInvestmentRoutes(app);
 registerTaxRoutes(app);
 registerWecityRoutes(app);
 registerBettingAutoRoutes(app);
+registerNeverlessRoutes(app);
 
 type ApiAssetType = "liquido" | "fondo" | "accion" | "etf" | "cripto" | "inmobiliario";
 type ApiMarketProvider = 'stooq' | 'alphavantage' | 'yahoo';
