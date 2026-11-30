@@ -2,6 +2,9 @@
 (function () {
   document.documentElement.classList.replace('no-js', 'js');
 
+  // Text in the page language (see i18n.js)
+  var t = function (text) { return window.I18N ? window.I18N.t(text) : text; };
+
   // Mobile menu
   var toggle = document.querySelector('.nav__toggle');
   var menu = document.getElementById('menu');
@@ -9,7 +12,7 @@
     toggle.addEventListener('click', function () {
       var open = menu.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      toggle.setAttribute('aria-label', t(open ? 'Cerrar menú' : 'Abrir menú'));
     });
     menu.addEventListener('click', function (e) {
       if (e.target.closest('a')) {
